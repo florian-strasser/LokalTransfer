@@ -46,6 +46,14 @@ export default defineNuxtConfig({
   // process.env at build time, which is the only way env variables reliably
   // reach a built Nuxt app. Public keys are exposed to the browser (the theme
   // colours have to be, to render), everything else stays server-side.
+  //
+  // The values written here are plain defaults and nothing else. Nuxt overrides
+  // each key from its NUXT_* variable when the server starts, so none of them
+  // may read process.env: this file runs during the build, and anything it reads
+  // there is written into .output — a build on a machine with a filled-in .env
+  // carried that machine's database and SMTP passwords inside the bundle. For the
+  // same reason no default is a credential; an instance without its database or
+  // mail settings fails to connect rather than trying a well-known password.
   runtimeConfig: {
     // Only keys whose environment variable actually carries the `PUBLIC_`
     // segment belong here. Nuxt maps `public.foo` to `NUXT_PUBLIC_FOO` and to
@@ -58,79 +66,87 @@ export default defineNuxtConfig({
       // The single accent colour. A full 50–950 ramp is derived from this hex at
       // runtime (see app/utils/colorScale.ts), so one variable themes the whole
       // app. Everything else is neutral by design.
-      colorPrimary: process.env.NUXT_PUBLIC_COLOR_PRIMARY || '#CC0030',
-      colorPrimaryDark: process.env.NUXT_PUBLIC_COLOR_PRIMARY_DARK || '#DE0F3B',
+      colorPrimary: '#CC0030',
+      colorPrimaryDark: '#DE0F3B',
       // The neutral ramp (white → grey → black). Keep it desaturated; a hex with
       // chroma here would reintroduce a second colour.
-      colorNeutral: process.env.NUXT_PUBLIC_COLOR_NEUTRAL || '#71717A',
-      colorNeutralDark: process.env.NUXT_PUBLIC_COLOR_NEUTRAL_DARK || '#71717A',
+      colorNeutral: '#71717A',
+      colorNeutralDark: '#71717A',
       // Background image shown behind the composer, the download page and the
       // sign-in screen. Either a full URL or a path to something in public/.
       // A sender can override it per transfer; this is the instance default.
-      backgroundImage: process.env.NUXT_PUBLIC_BACKGROUND_IMAGE || '',
+      backgroundImage: '',
       // Optional destination when the background is clicked — for crediting a
       // photographer, or pointing at your own site.
-      backgroundLink: process.env.NUXT_PUBLIC_BACKGROUND_LINK || '',
-      backgroundCredit: process.env.NUXT_PUBLIC_BACKGROUND_CREDIT || '',
+      backgroundLink: '',
+      backgroundCredit: '',
 
-      privacyUrl: process.env.NUXT_PUBLIC_PRIVACY_URL || '',
-      imprintUrl: process.env.NUXT_PUBLIC_IMPRINT_URL || ''
+      privacyUrl: '',
+      imprintUrl: ''
     },
 
-    appName: process.env.NUXT_APP_NAME || 'LokalTransfer',
-    language: process.env.NUXT_LANGUAGE || 'en',
-    appUrl: process.env.NUXT_APP_URL || 'http://localhost:3000',
+    appName: 'LokalTransfer',
+    language: 'en',
+    appUrl: 'http://localhost:3000',
+    // Which client address the rate limits count by. Empty or "auto":
+    // X-Forwarded-For is believed (one proxy, read from the right) only when the
+    // connection comes from loopback or a private network — a reverse proxy on
+    // the same host or Docker network. "true": always one proxy. A number: that
+    // many proxies in a chain (2 for Cloudflare in front of nginx). "false":
+    // never; for an instance with nothing in front of it. As in LokalBoards.
+    // See server/utils/clientIp.ts.
+    trustProxy: '',
     // Instants are stored and compared in UTC; this is only the zone dates are
     // rendered in for people (expiry dates in mail and in the UI).
-    timezone: process.env.NUXT_TIMEZONE || 'Europe/Berlin',
+    timezone: 'Europe/Berlin',
     // How many days a member login session stays valid.
-    sessionMaxAgeDays: process.env.NUXT_SESSION_MAX_AGE_DAYS || '7',
+    sessionMaxAgeDays: '7',
     // Guest sessions are deliberately short: a magic link is a one-off errand,
     // not a standing login.
-    guestSessionMaxAgeHours: process.env.NUXT_GUEST_SESSION_MAX_AGE_HOURS || '12',
-    magicLinkMaxAgeMinutes: process.env.NUXT_MAGIC_LINK_MAX_AGE_MINUTES || '30',
+    guestSessionMaxAgeHours: '12',
+    magicLinkMaxAgeMinutes: '30',
 
     // First-run administrator. Because there is no public signup, an instance
     // with no admin can't create one through the UI — so these seed one at
     // startup when none exists. Only ever used when the instance has no
     // administrator at all; an existing account's password is never touched.
     // See server/plugins/1.bootstrap-admin.ts.
-    adminEmail: process.env.NUXT_ADMIN_EMAIL || '',
-    adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
-    adminName: process.env.NUXT_ADMIN_NAME || 'Administrator',
+    adminEmail: '',
+    adminPassword: '',
+    adminName: 'Administrator',
 
     // Where uploaded files live. Deliberately outside public/ so nothing is
     // reachable without going through the token check in the download handler.
-    storagePath: process.env.NUXT_STORAGE_PATH || './storage',
-    maxFileSizeMb: process.env.NUXT_MAX_FILE_SIZE_MB || '2048',
-    maxFilesPerTransfer: process.env.NUXT_MAX_FILES_PER_TRANSFER || '50',
-    defaultRetentionDays: process.env.NUXT_DEFAULT_RETENTION_DAYS || '14',
+    storagePath: './storage',
+    maxFileSizeMb: '2048',
+    maxFilesPerTransfer: '50',
+    defaultRetentionDays: '14',
     // Drafts are transfers whose upload was started but never sent. They are
     // swept after this many hours so abandoned uploads don't fill the disk.
-    draftMaxAgeHours: process.env.NUXT_DRAFT_MAX_AGE_HOURS || '24',
+    draftMaxAgeHours: '24',
     // How long before a transfer lapses its sender gets a one-off warning that
     // the files are about to be deleted. "0" switches the warning off. The
     // warning is skipped for any transfer whose whole life is shorter than this,
     // since a warning that arrives with the transfer itself is just noise.
-    expiryWarningHours: process.env.NUXT_EXPIRY_WARNING_HOURS || '24',
+    expiryWarningHours: '24',
 
-    mysqlHost: process.env.NUXT_MYSQL_HOST || 'localhost',
-    mysqlDatabase: process.env.NUXT_MYSQL_DATABASE || 'lokaltransfer',
-    mysqlUser: process.env.NUXT_MYSQL_USER || 'root',
-    mysqlPassword: process.env.NUXT_MYSQL_PASSWORD || 'root1234',
-    mysqlSsl: process.env.NUXT_MYSQL_SSL || '',
-    mysqlSslRejectUnauthorized: process.env.NUXT_MYSQL_SSL_REJECT_UNAUTHORIZED || '',
+    mysqlHost: 'localhost',
+    mysqlDatabase: 'lokaltransfer',
+    mysqlUser: '',
+    mysqlPassword: '',
+    mysqlSsl: '',
+    mysqlSslRejectUnauthorized: '',
 
-    emailHost: process.env.NUXT_EMAIL_HOST || 'mail.yourserver.de',
-    emailPort: process.env.NUXT_EMAIL_PORT || '465',
-    emailSecure: process.env.NUXT_EMAIL_SECURE || 'true',
-    emailUser: process.env.NUXT_EMAIL_USER || 'contact@yourdomain.com',
-    emailPass: process.env.NUXT_EMAIL_PASS || 'password1234',
-    emailFrom: process.env.NUXT_EMAIL_FROM || '',
+    emailHost: '',
+    emailPort: '465',
+    emailSecure: 'true',
+    emailUser: '',
+    emailPass: '',
+    emailFrom: '',
     // Set to "json" to render mail without sending it — used by the test suite,
     // and useful for trying the app out before SMTP is configured. Anything else
     // means real delivery.
-    emailTransport: process.env.NUXT_EMAIL_TRANSPORT || ''
+    emailTransport: ''
   },
 
   // The icons have to be built into the server bundle rather than loaded beside

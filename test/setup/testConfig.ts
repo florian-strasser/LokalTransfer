@@ -40,6 +40,7 @@ export const testServerEnv: Record<string, string> = {
   NUXT_APP_URL: TEST_APP_URL,
   NUXT_LANGUAGE: 'en',
   NUXT_TIMEZONE: 'UTC',
+  NUXT_TRUST_PROXY: '',
 
   NUXT_MYSQL_HOST: process.env.NUXT_TEST_MYSQL_HOST || 'localhost',
   NUXT_MYSQL_DATABASE: TEST_DATABASE,
@@ -90,6 +91,7 @@ export const testRuntimeConfig = {
   language: 'en',
   appUrl: TEST_APP_URL,
   timezone: 'UTC',
+  trustProxy: '',
 
   sessionMaxAgeDays: '7',
   guestSessionMaxAgeHours: '12',

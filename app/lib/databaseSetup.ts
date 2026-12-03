@@ -23,6 +23,15 @@ const mysqlUser = runtimeConfig?.mysqlUser ?? process.env.NUXT_MYSQL_USER
 const mysqlPassword = runtimeConfig?.mysqlPassword ?? process.env.NUXT_MYSQL_PASSWORD
 const mysqlDatabase = runtimeConfig?.mysqlDatabase ?? process.env.NUXT_MYSQL_DATABASE
 
+// There is no password to fall back on, so a database configured without one
+// is tried without one — said once at start, where somebody who forgot to set it
+// will look when the connection is refused. As in LokalBoards.
+if (!mysqlPassword) {
+  logger.warn(
+    `NUXT_MYSQL_PASSWORD is not set: connecting to the database at ${mysqlHost} as ${mysqlUser || '(no user)'} without a password.`
+  )
+}
+
 // TLS is opt-in so a local MySQL without certificates keeps working, while a
 // managed database (the Mittwald instance this is headed for) can require it.
 // Certificate verification stays on unless explicitly disabled.

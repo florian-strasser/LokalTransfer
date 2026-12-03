@@ -103,6 +103,63 @@ describe('pages', () => {
       expect(response.status, path).toBe(200)
     }
   })
+
+  it('sends a content security policy whose nonce every script on the page carries', async () => {
+    const response = await fetch(url(`/d/${'0'.repeat(64)}`))
+    const policy = response.headers.get('content-security-policy')
+    expect(policy).toContain('frame-ancestors \'none\'')
+
+    const nonce = /'nonce-([^']+)'/.exec(policy ?? '')?.[1]
+    expect(nonce, 'the policy should carry a nonce').toBeTruthy()
+
+    // A script the nonce missed is a script the browser refuses to run — on a
+    // page that is nothing without its scripts.
+    const html = await response.text()
+    const scripts = html.match(/<script\b[^>]*>/g) ?? []
+    expect(scripts.length).toBeGreaterThan(0)
+    for (const tag of scripts) expect(tag).toContain(`nonce="${nonce}"`)
+
+    // A fresh one for every page, or it is no secret.
+    const again = await fetch(url('/'))
+    expect(again.headers.get('content-security-policy')).not.toContain(nonce)
+  })
+
+  it('forbids framing and sniffing on pages and API responses alike', async () => {
+    for (const path of ['/', '/api/auth/get-session']) {
+      const response = await fetch(url(path))
+      expect(response.headers.get('x-frame-options'), path).toBe('DENY')
+      expect(response.headers.get('x-content-type-options'), path).toBe('nosniff')
+      expect(response.headers.get('referrer-policy'), path).toBe('same-origin')
+    }
+  })
+})
+
+describe('rate limits behind a reverse proxy', () => {
+  // The test client connects over loopback, exactly the way a reverse proxy on
+  // the same host does, so X-Forwarded-For is read here. Until v0.4.3 its
+  // leftmost entry was taken as the client — the part the client writes itself
+  // — so changing it with every attempt meant a fresh budget every time.
+  async function signInFrom(forwardedFor: string, password: string) {
+    const response = await fetch(url('/api/auth/sign-in'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': forwardedFor },
+      body: JSON.stringify({ email: member.email, password })
+    })
+    return response.status
+  }
+
+  it('counts the address the proxy appended, whatever the client claimed before it', async () => {
+    const statuses: number[] = []
+    for (let i = 1; i <= 12; i++) {
+      statuses.push(await signInFrom(`198.51.100.${i}, 203.0.113.5`, 'not-the-password'))
+    }
+
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(401))
+    expect(statuses.slice(10)).toEqual([429, 429])
+
+    // Someone else behind the same proxy is not locked out with them.
+    expect(await signInFrom('203.0.113.6', member.password)).toBe(200)
+  })
 })
 
 describe('streamed uploads', () => {

@@ -40,43 +40,51 @@ const runtimeConfig = block(source, 'runtimeConfig: {')
 const publicBlock = block(runtimeConfig, 'public: {')
 const serverBlock = runtimeConfig.replace(publicBlock, '')
 
-const envNames = (text: string) =>
-  [...text.matchAll(/process\.env\.([A-Z0-9_]+)/g)].map(match => match[1]!)
+/** The keys written in a block, at any depth. */
+const keys = (text: string) =>
+  [...text.matchAll(/^\s*([a-zA-Z0-9]+):/gm)].map(match => match[1]!)
 
-describe('runtimeConfig.public', () => {
-  it('only holds keys their environment variable can actually reach', () => {
-    const wrong = envNames(publicBlock).filter(name => !name.startsWith('NUXT_PUBLIC_'))
-
-    expect(
-      wrong,
-      `these are read from runtimeConfig.public but their variable has no PUBLIC_ segment, `
-      + `so they are frozen at build time and cannot be configured at runtime. `
-      + `Either rename them to NUXT_PUBLIC_*, or move them to the server-side block `
-      + `and carry them to the browser through useSettings().`
-    ).toEqual([])
+describe('runtimeConfig', () => {
+  // Every key is overridden from its NUXT_* variable when the server starts, so
+  // a default has no reason to read the environment — and every reason not to:
+  // nuxt.config.ts runs during the build, and whatever it reads is written into
+  // .output. The keys used to be `process.env.NUXT_X || default`, which put the
+  // build machine's database and SMTP passwords into the bundle. (It is also how
+  // the public-key mistake described above came about.)
+  it('reads nothing from the build environment', () => {
+    expect(runtimeConfig).not.toMatch(/process\.env|import\.meta\.env/)
   })
 
-  it('is not empty, so the check above is actually looking at something', () => {
-    expect(envNames(publicBlock).length).toBeGreaterThan(0)
-  })
+  // The audit that found the above also found default credentials: an instance
+  // started without its database settings tried root / root1234.
+  it.each(['mysqlUser', 'mysqlPassword', 'emailUser', 'emailPass', 'adminPassword'])(
+    '%s has no default',
+    (key) => {
+      expect(runtimeConfig).toMatch(new RegExp(`\\b${key}: '',`))
+    }
+  )
 })
 
 describe('the settings useSettings() resolves', () => {
-  // These six are read by the browser but configured without a PUBLIC_ segment,
-  // so they have to live server-side and travel in the payload. If one were
-  // moved back into `public`, the test above would catch it; this catches the
-  // opposite mistake of dropping it from the config entirely, which would leave
-  // useSettings() silently resolving its fallback.
+  // These six are read by the browser but configured without a PUBLIC_ segment
+  // (NUXT_APP_NAME, NUXT_LANGUAGE, …), so they have to live server-side and
+  // travel in the payload. Moved into `public`, Nuxt would only ever look for
+  // NUXT_PUBLIC_APP_NAME and the documented variable would do nothing.
   const required = [
-    'NUXT_APP_NAME',
-    'NUXT_LANGUAGE',
-    'NUXT_MAX_FILE_SIZE_MB',
-    'NUXT_MAX_FILES_PER_TRANSFER',
-    'NUXT_DEFAULT_RETENTION_DAYS',
-    'NUXT_TIMEZONE'
+    'appName',
+    'language',
+    'maxFileSizeMb',
+    'maxFilesPerTransfer',
+    'defaultRetentionDays',
+    'timezone'
   ]
 
-  it.each(required)('%s is still a server-side runtimeConfig key', (name) => {
-    expect(envNames(serverBlock)).toContain(name)
+  it.each(required)('%s is a server-side runtimeConfig key', (key) => {
+    expect(keys(serverBlock)).toContain(key)
+    expect(keys(publicBlock)).not.toContain(key)
+  })
+
+  it('the public block is really being looked at', () => {
+    expect(keys(publicBlock)).toContain('colorPrimary')
   })
 })

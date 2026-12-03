@@ -538,6 +538,18 @@ pnpm version patch && git push --follow-tags
 
 - Put it behind a reverse proxy with TLS. Session cookies are marked `secure`
   when `NODE_ENV=production` or when `X-Forwarded-Proto: https` is present.
+- The rate limits count by client address. Behind a proxy on the same host or
+  Docker network the address comes from the last `X-Forwarded-For` entry; with
+  a CDN in front of that proxy set `NUXT_TRUST_PROXY=2`, and with nothing in
+  front of the app at all, `NUXT_TRUST_PROXY=false`.
+- Every page is sent with a Content-Security-Policy (scripts only from the
+  instance, with a per-request nonce; no framing), and every response with
+  `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and — when
+  `NUXT_APP_URL` is `https://` — `Strict-Transport-Security`. The one external
+  host pages may load from is the one in `NUXT_PUBLIC_BACKGROUND_IMAGE`.
+- Builds carry no settings. `nuxt.config.ts` reads nothing from the
+  environment, so building on a machine with a filled-in `.env` doesn't put its
+  passwords into `.output`; everything is read when the server starts.
 - Raise the proxy's request body limit and timeouts — nginx's 1 MB
   `client_max_body_size` default will reject uploads long before the app sees
   them. The web interface sends files in 16 MB pieces, so 32 MB is enough for

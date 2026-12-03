@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.4.3
+
+### Security
+
+Findings from an external audit, all fixed.
+
+- **The rate limits can no longer be dodged with a made-up address.** Sign-ins,
+  magic links, password resets and downloads were counted by the first entry of
+  `X-Forwarded-For` — the part a client writes itself — so a new address per
+  request meant a new budget per request. The header is now only believed from a
+  proxy on the same host or network, and read from the right, where the proxy
+  appended what it saw. `NUXT_TRUST_PROXY` covers a CDN in front of the proxy
+  (`2`) or nothing in front of the app (`false`), as in LokalBoards.
+
+- **Builds no longer carry the build machine's passwords.** `nuxt.config.ts`
+  read every setting from the environment while building, so a build on a
+  machine with a filled-in `.env` had its database and SMTP passwords inside
+  `.output`. It now reads nothing; settings come from the environment when the
+  server starts. The published Docker image was never affected — `.env` stays
+  out of it.
+
+- **No built-in database password or mail server.** An instance started without
+  them tried `root` / `root1234` and a placeholder SMTP login. Now a database
+  without a password is tried without one, and logged; without
+  `NUXT_EMAIL_HOST`, mail fails with a message that names the setting.
+
+- **Security headers on every response, a Content-Security-Policy on every
+  page.** Scripts run only from the instance and with a fresh nonce per page,
+  the app cannot be shown in another site's frame, other sites are sent no
+  Referer, and an `https://` instance announces HSTS. The one external host a
+  page may load from is the background image's.
+
+- **Fixed releases** of `tar` (8), `cross-spawn`, `ws`, `hono`, `minimatch`,
+  `glob`, `terser`, `node-forge` and `fast-xml-parser`. Only `minimatch` ships
+  with the server, inside the zip builder, which is never handed a pattern; the
+  rest are build and development tools.
+
 ## v0.4.2
 
 ### Security

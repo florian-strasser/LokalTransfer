@@ -1,4 +1,5 @@
-import { getRequestIP, type H3Event } from 'h3'
+import type { H3Event } from 'h3'
+import { clientIp } from './clientIp'
 
 // Simple in-memory fixed-window rate limiter.
 //
@@ -75,15 +76,6 @@ export function createRateLimiter(options: { max: number, windowMs: number }): R
   }
 
   return { consume, peek }
-}
-
-/**
- * Best-effort client IP, honouring X-Forwarded-For (this app is normally run
- * behind a reverse proxy). Falls back to a constant so the limiter still
- * functions when no IP can be determined.
- */
-export function clientIp(event: H3Event): string {
-  return getRequestIP(event, { xForwardedFor: true }) || 'unknown'
 }
 
 function set429(event: H3Event, result: RateLimitResult) {

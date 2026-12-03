@@ -5,6 +5,7 @@ import { apiKeyAllowsWrite, hashApiKey } from './apiKey'
 import { v4 as uuidv4 } from 'uuid'
 import { setCookie, getCookie } from 'h3'
 import { logger } from './logger'
+import { requestClientIp } from './clientIp'
 
 export const SESSION_COOKIE = 'session_token'
 
@@ -58,7 +59,7 @@ export async function createSession(event: H3Event, userId: string, type: UserTy
         new Date(Date.now() + maxAgeSeconds * 1000),
         sessionToken,
         userIdStr,
-        getRequestIP(event, { xForwardedFor: true }) || null,
+        requestClientIp(event),
         getRequestHeader(event, 'user-agent')?.slice(0, 255) || null
       ]
     )

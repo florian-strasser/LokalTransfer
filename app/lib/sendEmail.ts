@@ -21,6 +21,13 @@ function getTransporter() {
     return transporter
   }
 
+  // There is no placeholder server to fall back on. Without one, every mail
+  // fails here with a message that names the setting, rather than nodemailer
+  // trying localhost and reporting a refused connection.
+  if (!String(config.emailHost || '').trim()) {
+    throw new Error('No e-mail can be sent: NUXT_EMAIL_HOST is not set.')
+  }
+
   transporter = nodemailer.createTransport({
     host: config.emailHost,
     port,
