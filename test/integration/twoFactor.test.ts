@@ -103,6 +103,20 @@ describe('two-factor codes', () => {
     expect((await checkCode(db(), row, ['enable'], second)).result).toBe('ok')
   })
 
+  // Hashing a code takes a tenth of a second, and a double click falls into it.
+  it('sends one code for two clicks, and the one that was sent works', async () => {
+    for (const gap of [0, 20, 60]) {
+      await db().execute('DELETE FROM `two_factor_codes`')
+      mail.sent.length = 0
+      const first = startChange(db(), user.id, 'enable')
+      await new Promise(resolve => setTimeout(resolve, gap))
+      const second = startChange(db(), user.id, 'enable')
+      expect((await Promise.all([first, second])).sort()).toEqual(['sent', 'wait'])
+      expect(mail.sent).toHaveLength(1)
+      expect((await checkCode(db(), changeRowOf(user.id), ['enable'], lastCode())).result).toBe('ok')
+    }
+  })
+
   it('stops sending after five codes', async () => {
     await startChange(db(), user.id, 'enable')
     const row = changeRowOf(user.id)

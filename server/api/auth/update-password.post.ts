@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2'
 import bcrypt from 'bcryptjs'
 import { getCookie } from 'h3'
 import { setupDatabase } from '../../../app/lib/databaseSetup'
-import { SESSION_COOKIE, fail, requireMember } from '../../utils/auth'
+import { SESSION_COOKIE, fail, hashToken, requireMember } from '../../utils/auth'
 import { isValidPassword } from '../../utils/validation'
 import { logger } from '../../utils/logger'
 
@@ -49,7 +49,7 @@ export default defineEventHandler(async (event) => {
       // password shouldn't kick you out of the page you just did it on.
       await conn.execute('DELETE FROM `session` WHERE `userId` = ? AND `token` <> ?', [
         auth.user.id,
-        currentSession || ''
+        hashToken(currentSession || '')
       ])
 
       await conn.commit()

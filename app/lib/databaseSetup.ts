@@ -465,6 +465,24 @@ const migrations: Migration[] = [
         KEY \`saml_assertions_seen_expires\` (\`expiresAt\`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;`)
     }
+  },
+
+  {
+    // Session tokens and the tokens in password-reset and sign-in links were
+    // stored as they are, so a copy of the database was a working sign-in for
+    // every session in it. They are kept as SHA-256 hashes now, in the same
+    // columns (see `hashToken` in server/utils/auth.ts), as in LokalBoards.
+    //
+    // Nobody is signed out and a link already mailed still works: the browser or
+    // the mail holds the token, and the lookup hashes what it is shown. A token
+    // is a UUID of 36 characters and a hash has 64, so the length tells them
+    // apart and running this twice cannot hash a hash. MySQL's SHA2(x, 256) is
+    // the same lowercase hex as Node's.
+    id: '0010_hash_session_and_link_tokens',
+    up: async (db) => {
+      await db.execute('UPDATE `session` SET `token` = SHA2(`token`, 256) WHERE LENGTH(`token`) <> 64')
+      await db.execute('UPDATE `verification` SET `value` = SHA2(`value`, 256) WHERE LENGTH(`value`) <> 64')
+    }
   }
 ]
 

@@ -1,6 +1,6 @@
 import { deleteCookie, getCookie } from 'h3'
 import { setupDatabase } from '../../../app/lib/databaseSetup'
-import { SESSION_COOKIE } from '../../utils/auth'
+import { SESSION_COOKIE, hashToken } from '../../utils/auth'
 import { logger } from '../../utils/logger'
 
 export default defineEventHandler(async (event) => {
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
 
     if (sessionToken && typeof sessionToken === 'string' && sessionToken.length >= 10) {
       const db = setupDatabase()
-      await db.execute('DELETE FROM `session` WHERE `token` = ?', [sessionToken])
+      await db.execute('DELETE FROM `session` WHERE `token` = ?', [hashToken(sessionToken)])
     }
 
     return { success: true }

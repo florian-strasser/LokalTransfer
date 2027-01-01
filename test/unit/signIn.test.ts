@@ -1,3 +1,4 @@
+import { scryptSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { hashCode, newCode, readCode, twoFactorStateOf } from '../../server/utils/twoFactor'
 import {
@@ -32,9 +33,18 @@ describe('two-factor codes', () => {
     expect(readCode(undefined)).toBeNull()
   })
 
-  it('are kept hashed with their row, so a code is good for its own row only', () => {
-    expect(hashCode('a', '123456')).toMatch(/^[0-9a-f]{64}$/)
-    expect(hashCode('a', '123456')).not.toBe(hashCode('b', '123456'))
+  it('are kept hashed with their row, so a code is good for its own row only', async () => {
+    const hash = await hashCode('a', '123456')
+    expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    expect(await hashCode('a', '123456')).toBe(hash)
+    expect(await hashCode('b', '123456')).not.toBe(hash)
+  })
+
+  // A fast hash of six digits is searched in a second by whoever has the table,
+  // so the cost is part of what is promised here.
+  it('are hashed with scrypt, at a cost that makes searching them slow', async () => {
+    expect(await hashCode('a', '123456'))
+      .toBe(scryptSync('123456', 'a', 32, { N: 2 ** 14, r: 8, p: 5 }).toString('hex'))
   })
 
   it('are asked for when the owner, an administrator or the instance says so', () => {

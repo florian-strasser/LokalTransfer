@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { promises as fs } from 'node:fs'
 import { join } from 'node:path'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { $fetch, setup, url } from '@nuxt/test-utils/e2e'
 import { setupDatabase } from '../../app/lib/databaseSetup'
+import { hashToken } from '../../server/utils/auth'
 import { TEST_STORAGE, testServerEnv } from '../setup/testConfig'
 import {
   createTestUser,
@@ -12,6 +13,7 @@ import {
   resetState,
   type TestUser
 } from '../setup/db'
+import { startMailServer } from '../support/mailServer'
 
 // End-to-end over real HTTP, against a real Nuxt server and the test database.
 //
@@ -20,6 +22,8 @@ import {
 // (archiver), and the two token flows whose whole point is what arrives in an
 // inbox. None of them can be exercised by calling a function.
 
+const mail = await startMailServer()
+
 await setup({
   rootDir: fileURLToPath(new URL('../..', import.meta.url)),
   server: true,
@@ -27,8 +31,10 @@ await setup({
   // The server is pointed at the same test database and temporary storage root
   // as the assertions below, so a test can check the rows and the files a
   // request produced rather than trusting the response body.
-  env: testServerEnv
+  env: { ...testServerEnv, ...mail.env }
 })
+
+afterAll(() => mail.stop())
 
 /** Sign in and return the session cookie to send on subsequent requests. */
 async function signIn(user: TestUser): Promise<string> {
@@ -393,21 +399,21 @@ describe('magic-link sign-in', () => {
     })
     expect(requested.success).toBe(true)
 
-    // The token exists only in the database and the mail; nothing in the
-    // response reveals it, which is the point of the flow.
+    // The token exists only in the mail: nothing in the response reveals it, and
+    // the database holds its hash.
+    const token = mail.linkTokenFor(guest.email, 'magic')
     const db = setupDatabase()
     const [tokens] = await db.execute(
       'SELECT value, purpose FROM `verification` WHERE `identifier` = ?',
       [guest.email]
     ) as [{ value: string, purpose: string }[], unknown]
 
-    expect(tokens).toHaveLength(1)
-    expect(tokens[0]!.purpose).toBe('magic_link')
+    expect(tokens).toEqual([{ value: hashToken(token), purpose: 'magic_link' }])
 
     const response = await fetch(url('/api/auth/magic-link/verify'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: tokens[0]!.value })
+      body: JSON.stringify({ token })
     })
     expect(response.status).toBe(200)
     expect(response.headers.getSetCookie().some(c => c.startsWith('session_token='))).toBe(true)
@@ -416,7 +422,7 @@ describe('magic-link sign-in', () => {
     const second = await fetch(url('/api/auth/magic-link/verify'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: tokens[0]!.value })
+      body: JSON.stringify({ token })
     })
     expect(second.status).toBeGreaterThanOrEqual(400)
   })
@@ -453,20 +459,21 @@ describe('password reset', () => {
     })
     expect(requested.success).toBe(true)
 
+    const token = mail.linkTokenFor(member.email, 'reset-password')
     const db = setupDatabase()
     const [tokens] = await db.execute(
       'SELECT value, purpose FROM `verification` WHERE `identifier` = ?',
       [member.email]
     ) as [{ value: string, purpose: string }[], unknown]
 
-    expect(tokens).toHaveLength(1)
-    // The purpose column is what stops a magic link being redeemed as a reset.
-    expect(tokens[0]!.purpose).toBe('password_reset')
+    // Hashed, like a sign-in link. The purpose column is what stops a magic link
+    // being redeemed as a reset.
+    expect(tokens).toEqual([{ value: hashToken(token), purpose: 'password_reset' }])
 
     const NEW_PASSWORD = 'BrandNewPassword99'
     const reset = await $fetch<{ success: boolean }>('/api/auth/reset-password', {
       method: 'POST',
-      body: { token: tokens[0]!.value, password: NEW_PASSWORD }
+      body: { token, password: NEW_PASSWORD }
     })
     expect(reset.success).toBe(true)
 
@@ -488,13 +495,7 @@ describe('password reset', () => {
       body: { email: member.email }
     })
 
-    const db = setupDatabase()
-    const [tokens] = await db.execute(
-      'SELECT value FROM `verification` WHERE `identifier` = ?',
-      [member.email]
-    ) as [{ value: string }[], unknown]
-
-    const token = tokens[0]!.value
+    const token = mail.linkTokenFor(member.email, 'reset-password')
     await $fetch('/api/auth/reset-password', {
       method: 'POST',
       body: { token, password: 'FirstReplacement1' }

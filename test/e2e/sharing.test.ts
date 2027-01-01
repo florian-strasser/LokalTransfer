@@ -1,10 +1,10 @@
-import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { $fetch, setup, url } from '@nuxt/test-utils/e2e'
 import { setupDatabase } from '../../app/lib/databaseSetup'
 import { testServerEnv } from '../setup/testConfig'
-import { createTestUser, migrateTestDatabase, resetState, type TestUser } from '../setup/db'
+import { createTestSession, createTestUser, migrateTestDatabase, resetState, type TestUser } from '../setup/db'
+import { startMailServer } from '../support/mailServer'
 
 // Password-protected downloads, the guest drop-off flow, and the gallery's inline
 // image rendering.
@@ -14,12 +14,16 @@ import { createTestUser, migrateTestDatabase, resetState, type TestUser } from '
 // interesting part: an unlock that works on the wrong transfer, a guest mailing
 // an outsider, a disguised file rendering as markup on this origin.
 
+const mail = await startMailServer()
+
 await setup({
   rootDir: fileURLToPath(new URL('../..', import.meta.url)),
   server: true,
   build: true,
-  env: testServerEnv
+  env: { ...testServerEnv, ...mail.env }
 })
+
+afterAll(() => mail.stop())
 
 async function signIn(user: TestUser): Promise<string> {
   const response = await fetch(url('/api/auth/sign-in'), {
@@ -39,16 +43,10 @@ async function signInGuest(guest: TestUser): Promise<string> {
     body: { email: guest.email }
   })
 
-  const db = setupDatabase()
-  const [tokens] = await db.execute(
-    'SELECT `value` FROM `verification` WHERE `identifier` = ? AND `purpose` = \'magic_link\'',
-    [guest.email]
-  ) as [{ value: string }[], unknown]
-
   const response = await fetch(url('/api/auth/magic-link/verify'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token: tokens[0]!.value })
+    body: JSON.stringify({ token: mail.linkTokenFor(guest.email, 'magic') })
   })
   expect(response.status).toBe(200)
   return response.headers.getSetCookie()
@@ -257,13 +255,7 @@ describe('guest drop-off', () => {
     // Signed in with a session row rather than a magic link, which are rate
     // limited per IP and are spent elsewhere in this file.
     const guest = await createTestUser({ type: 'guest', name: 'Agency Client' })
-    const token = randomUUID()
-    await setupDatabase().execute(
-      'INSERT INTO `session` (`id`, `expiresAt`, `token`, `userId`) VALUES (?, ?, ?, ?)',
-      [randomUUID(), new Date(Date.now() + 60 * 60 * 1000), token, guest.id]
-    )
-
-    const page = await fetch(url('/send'), { headers: { cookie: `session_token=${token}` } })
+    const page = await fetch(url('/send'), { headers: { cookie: await createTestSession(guest.id) } })
     expect(page.status).toBe(200)
     // The colleagues arrive in the page's payload, ready for the picker.
     expect(await page.text()).toContain(member.email)
@@ -467,12 +459,7 @@ describe('default background', () => {
     // Signed in with a session row rather than a magic link: the rate-limit test
     // above has already spent this test server's allowance of link requests.
     const guest = await createTestUser({ name: 'Guest', type: 'guest' })
-    const token = randomUUID()
-    await setupDatabase().execute(
-      'INSERT INTO `session` (`id`, `expiresAt`, `token`, `userId`) VALUES (?, ?, ?, ?)',
-      [randomUUID(), new Date(Date.now() + 60 * 60 * 1000), token, guest.id]
-    )
-    expect((await setDefault(`session_token=${token}`, PNG, 'office.png')).status).toBe(403)
+    expect((await setDefault(await createTestSession(guest.id), PNG, 'office.png')).status).toBe(403)
   })
 })
 

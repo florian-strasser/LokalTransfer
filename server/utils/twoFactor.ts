@@ -1,10 +1,10 @@
-import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
+import { randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 import type { ResultSetHeader, RowDataPacket } from 'mysql2'
 import type { Pool } from 'mysql2/promise'
 import { v4 as uuidv4 } from 'uuid'
 import { deleteCookie, getCookie, setCookie, type H3Event } from 'h3'
 import { sendEmail } from '../../app/lib/sendEmail'
-import { secureCookiesFor } from './auth'
+import { hashToken, secureCookiesFor } from './auth'
 import { emailContext, renderTwoFactorCodeEmail, type TwoFactorPurpose } from './emailTemplates'
 import { logger } from './logger'
 
@@ -46,9 +46,6 @@ const COOKIE_PATH = '/api/auth/two-factor'
 export type Purpose = TwoFactorPurpose
 
 const truthy = (value: unknown) => /^(1|true|yes|on)$/i.test(String(value ?? '').trim())
-
-/** SHA-256 in hex: how a code, and the cookie a sign-in waits under, are kept. */
-export const hashToken = (value: string) => createHash('sha256').update(value).digest('hex')
 
 type TwoFactorConfig = { requireTwoFactor?: unknown, emailHost?: unknown }
 
@@ -102,8 +99,16 @@ export function readCode(input: unknown): string | null {
   return /^\d{6}$/.test(digits) ? digits : null
 }
 
-// The row's id goes into the hash, so a code is good for its own row only.
-export const hashCode = (id: string, code: string) => hashToken(`${id}:${code}`)
+// Not `hashToken`, which is for random tokens: there are only a million codes, so
+// whoever can read the table could try them all against it in under a second.
+// scrypt makes each try cost about a tenth of a second and 16 MB instead (OWASP's
+// settings for it), and runs beside the event loop, not on it. The row's id is
+// the salt, so a code is good for its own row only.
+const SCRYPT = { N: 2 ** 14, r: 8, p: 5 }
+
+export const hashCode = (id: string, code: string) => new Promise<string>((resolve, reject) => {
+  scrypt(code, id, 32, SCRYPT, (error, key) => error ? reject(error) : resolve(key.toString('hex')))
+})
 
 const sameHash = (a: string, b: string) => {
   const x = Buffer.from(String(a))
@@ -111,8 +116,9 @@ const sameHash = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y)
 }
 
-// The row of a settings change, one per account at a time.
-const settingsRow = (userId: string) => hashToken(`settings:${userId}`)
+// The row of a settings change, one per account at a time. No secret, so no
+// hash; a sign-in's row is always 64 hex digits, so the two cannot meet.
+const settingsRow = (userId: string) => `settings:${userId}`
 
 async function mailCode(db: Pool, userId: string, purpose: Purpose, code: string): Promise<boolean> {
   const [users] = await db.execute<RowDataPacket[]>(
@@ -138,6 +144,13 @@ export type StartResult = 'sent' | 'failed' | 'busy' | 'wait'
  * the code is good with. No session yet.
  */
 export async function startSignIn(event: H3Event, db: Pool, userId: string): Promise<StartResult> {
+  const token = uuidv4()
+  const id = hashToken(token)
+  const code = newCode()
+  // Hashed before the count, not between it and the row: that takes long enough
+  // for a burst of sign-ins to be counted before any of them has its row.
+  const codeHash = await hashCode(id, code)
+
   await db.execute('DELETE FROM `two_factor_codes` WHERE `expiresAt` <= NOW()')
   const [pending] = await db.execute<RowDataPacket[]>(
     'SELECT COUNT(*) AS c FROM `two_factor_codes` WHERE `userId` = ? AND `purpose` = \'sign-in\'',
@@ -145,13 +158,10 @@ export async function startSignIn(event: H3Event, db: Pool, userId: string): Pro
   )
   if (Number(pending[0]?.c ?? 0) >= MAX_PENDING_SIGN_INS) return 'busy'
 
-  const token = uuidv4()
-  const id = hashToken(token)
-  const code = newCode()
   await db.execute(
     `INSERT INTO \`two_factor_codes\` (\`id\`, \`userId\`, \`purpose\`, \`codeHash\`, \`expiresAt\`)
      VALUES (?, ?, 'sign-in', ?, DATE_ADD(NOW(), INTERVAL ${CODE_MINUTES} MINUTE))`,
-    [id, userId, hashCode(id, code)]
+    [id, userId, codeHash]
   )
   if (!(await mailCode(db, userId, 'sign-in', code))) {
     await db.execute('DELETE FROM `two_factor_codes` WHERE `id` = ?', [id])
@@ -195,12 +205,24 @@ export async function startChange(
   if (rows[0] && Number(rows[0].age) < RESEND_AFTER_SECONDS) return 'wait'
 
   const code = newCode()
-  await db.execute('DELETE FROM `two_factor_codes` WHERE `id` = ?', [id])
+  const codeHash = await hashCode(id, code)
+  // A second click while the first was being hashed finds the first one's row
+  // here: it is left alone, and the second waits like any other.
   await db.execute(
-    `INSERT INTO \`two_factor_codes\` (\`id\`, \`userId\`, \`purpose\`, \`codeHash\`, \`expiresAt\`)
-     VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ${CODE_MINUTES} MINUTE))`,
-    [id, userId, purpose, hashCode(id, code)]
+    `DELETE FROM \`two_factor_codes\` WHERE \`id\` = ?
+        AND (\`expiresAt\` <= NOW() OR \`sentAt\` <= NOW() - INTERVAL ${RESEND_AFTER_SECONDS} SECOND)`,
+    [id]
   )
+  try {
+    await db.execute(
+      `INSERT INTO \`two_factor_codes\` (\`id\`, \`userId\`, \`purpose\`, \`codeHash\`, \`expiresAt\`)
+       VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ${CODE_MINUTES} MINUTE))`,
+      [id, userId, purpose, codeHash]
+    )
+  } catch (error) {
+    if ((error as { code?: string })?.code === 'ER_DUP_ENTRY') return 'wait'
+    throw error
+  }
   if (!(await mailCode(db, userId, purpose, code))) {
     await db.execute('DELETE FROM `two_factor_codes` WHERE `id` = ?', [id])
     return 'failed'
@@ -239,7 +261,7 @@ export async function checkCode(db: Pool, id: string, purposes: Purpose[], code:
   const row = rows[0]
   if (!row || !purposes.includes(row.purpose)) return { result: 'expired' }
 
-  if (sameHash(row.codeHash, hashCode(id, code))) {
+  if (sameHash(row.codeHash, await hashCode(id, code))) {
     // Spent by the request that deletes it, so a code works once.
     const [spent] = await db.execute<ResultSetHeader>(
       'DELETE FROM `two_factor_codes` WHERE `id` = ?',
@@ -277,7 +299,7 @@ export async function resendCode(db: Pool, id: string): Promise<ResendResult> {
         SET \`codeHash\` = ?, \`sends\` = \`sends\` + 1, \`sentAt\` = NOW(),
             \`expiresAt\` = DATE_ADD(NOW(), INTERVAL ${CODE_MINUTES} MINUTE)
       WHERE \`id\` = ? AND \`sends\` = ?`,
-    [hashCode(id, code), id, row.sends]
+    [await hashCode(id, code), id, row.sends]
   )
   if (!updated.affectedRows) return 'wait'
   if (!(await mailCode(db, String(row.userId), row.purpose, code))) {

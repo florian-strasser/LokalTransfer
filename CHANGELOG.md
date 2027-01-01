@@ -22,8 +22,9 @@
   **Users**, and `NUXT_REQUIRE_TWO_FACTOR=true` requires it of every team
   member. A code works for ten minutes, once, five tries, and only in the
   browser the password was typed in; wrong codes count against the sign-in rate
-  limit. Codes are kept as hashes. Guests, whose sign-in link already goes to
-  their mailbox, single sign-on and API keys are not asked for one. As in
+  limit. Codes are kept as scrypt hashes, slow on purpose: a fast hash of six
+  digits is searched in under a second. Guests, whose sign-in link already goes
+  to their mailbox, single sign-on and API keys are not asked for one. As in
   LokalBoards.
 - **Single sign-on** through your own identity provider: OpenID Connect (Entra
   ID, Google Workspace, Okta, Keycloak, Authentik, Auth0 …) and SAML 2.0, one
@@ -32,13 +33,19 @@
   first sign-in (`NUXT_SSO_PROVISION=existing` keeps that to people already
   added), an existing account with the same address is joined, a deactivated
   one stays out, and an administrator role can come from a directory group.
-  Taken over from LokalBoards, with one fix that LokalBoards still needs: a SAML
-  attribute named by a URL or an OID — Microsoft's
-  `…/claims/emailaddress`, `urn:oid:0.9.2342.19200300.100.1.3` — was never
-  found, because its dots were read as a path.
+  Taken over from LokalBoards, with a fix it has had since v0.46.1 as well: a
+  SAML attribute named by a URL or an OID — Microsoft's
+  `…/claims/emailaddress`, `urn:oid:0.9.2342.19200300.100.1.3` — is found, and
+  its dots are not read as a path.
 
 ### Security
 
+- **Sign-ins and mailed links are stored as hashes.** The tokens of signed-in
+  sessions, password-reset links and guests' sign-in links were kept as they
+  were, so a copy of the database, a backup for instance, was a way into every
+  account signed in at the time. API keys have always been kept as a hash; these
+  are now too, the ones already there included. Nobody has to sign in again, and
+  a link mailed before the update still works. As in LokalBoards.
 - **Vue I18n 11.4.29**, for two advisories on how it cleans HTML in
   translations and their parameters. Both are about options LokalTransfer does
   not set, and it renders no translation as HTML.

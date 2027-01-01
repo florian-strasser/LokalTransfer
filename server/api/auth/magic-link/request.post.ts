@@ -2,6 +2,7 @@ import type { RowDataPacket } from 'mysql2'
 import { v4 as uuidv4 } from 'uuid'
 import { setupDatabase } from '../../../../app/lib/databaseSetup'
 import { sendEmail } from '../../../../app/lib/sendEmail'
+import { hashToken } from '../../../utils/auth'
 import { emailContext, renderMagicLinkEmail } from '../../../utils/emailTemplates'
 import { enforceRateLimit, magicLinkLimiter } from '../../../utils/rateLimit'
 import { isValidEmail, normalizeEmail } from '../../../utils/validation'
@@ -58,7 +59,7 @@ export default defineEventHandler(async (event) => {
 
       await db.execute(
         'INSERT INTO `verification` (`id`, `identifier`, `value`, `purpose`, `expiresAt`) VALUES (?, ?, ?, ?, ?)',
-        [uuidv4(), normalized, token, 'magic_link', expiresAt]
+        [uuidv4(), normalized, hashToken(token), 'magic_link', expiresAt]
       )
 
       const ctx = emailContext(event)

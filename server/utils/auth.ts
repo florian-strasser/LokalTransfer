@@ -9,6 +9,14 @@ import { requestClientIp } from './clientIp'
 
 export const SESSION_COOKIE = 'session_token'
 
+/**
+ * SHA-256 hex of a random token: a session's, or the one in a password-reset or
+ * sign-in link. Only this is stored, so a copy of the database — a backup, a dump
+ * handed to support — is not a way into anybody's account. It is `hashApiKey`
+ * itself: see apiKey.ts for why one fast hash is right for a random token.
+ */
+export const hashToken: (token: string) => string = hashApiKey
+
 export type UserType = 'member' | 'guest'
 
 export interface SessionUser {
@@ -63,6 +71,7 @@ export async function createSession(event: H3Event, userId: string, type: UserTy
       maxAgeSeconds = Math.floor((Number.isFinite(days) && days > 0 ? days : 7) * 24 * 60 * 60)
     }
 
+    // The cookie holds the token, the row only its hash.
     const sessionToken = uuidv4()
 
     await db.execute(
@@ -70,7 +79,7 @@ export async function createSession(event: H3Event, userId: string, type: UserTy
       [
         uuidv4(),
         new Date(Date.now() + maxAgeSeconds * 1000),
-        sessionToken,
+        hashToken(sessionToken),
         userIdStr,
         requestClientIp(event),
         getRequestHeader(event, 'user-agent')?.slice(0, 255) || null
@@ -124,7 +133,7 @@ export async function resolveSessionToken(sessionToken: unknown): Promise<Sessio
 
   const [sessions] = await db.execute<RowDataPacket[]>(
     'SELECT * FROM `session` WHERE `token` = ? AND `expiresAt` > NOW()',
-    [sessionToken]
+    [hashToken(sessionToken)]
   )
   const session = sessions[0]
   if (!session) return { status: 'invalid' }

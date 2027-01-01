@@ -10,7 +10,7 @@
 // against a database whose name doesn't look like a throwaway.
 import mysql from 'mysql2/promise'
 import bcrypt from 'bcryptjs'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DEMO_PHOTOS, gradientPng } from './images.mjs'
@@ -75,11 +75,12 @@ const guest = await addUser({
 })
 
 // Sessions the screenshot run authenticates with, by setting the cookie
-// directly rather than driving the sign-in form for every capture.
+// directly rather than driving the sign-in form for every capture. Stored as
+// the app stores them, hashed; see `hashToken` in server/utils/auth.ts.
 for (const [token, user] of [[SESSION_TOKEN, florian], [GUEST_TOKEN, guest]]) {
   await db.execute(
     'INSERT INTO `session` (`id`, `expiresAt`, `token`, `userId`) VALUES (?, ?, ?, ?)',
-    [randomUUID(), hours(24), token, user.id]
+    [randomUUID(), hours(24), createHash('sha256').update(token).digest('hex'), user.id]
   )
 }
 

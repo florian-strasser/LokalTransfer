@@ -1,6 +1,7 @@
 import type { RowDataPacket } from 'mysql2'
 import bcrypt from 'bcryptjs'
 import { setupDatabase } from '../../../app/lib/databaseSetup'
+import { hashToken } from '../../utils/auth'
 import { enforceRateLimit, passwordResetLimiter } from '../../utils/rateLimit'
 import { isUuid, isValidPassword } from '../../utils/validation'
 import { logger } from '../../utils/logger'
@@ -31,7 +32,7 @@ export default defineEventHandler(async (event) => {
     // redeemable as a password reset, even though both live in this table.
     const [tokens] = await db.execute<RowDataPacket[]>(
       'SELECT * FROM `verification` WHERE `value` = ? AND `purpose` = ? AND `expiresAt` > NOW()',
-      [token, 'password_reset']
+      [hashToken(token), 'password_reset']
     )
 
     const verification = tokens[0]
@@ -65,7 +66,7 @@ export default defineEventHandler(async (event) => {
       )
 
       // Burn the token so the link in the mailbox can't be replayed.
-      await conn.execute('DELETE FROM `verification` WHERE `value` = ?', [token])
+      await conn.execute('DELETE FROM `verification` WHERE `value` = ?', [hashToken(token)])
 
       // Drop every existing session. If the reset was triggered because someone
       // else had access, this is what actually locks them out.

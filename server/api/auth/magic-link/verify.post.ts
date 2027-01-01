@@ -1,6 +1,6 @@
 import type { RowDataPacket, ResultSetHeader } from 'mysql2'
 import { setupDatabase } from '../../../../app/lib/databaseSetup'
-import { createSession } from '../../../utils/auth'
+import { createSession, hashToken } from '../../../utils/auth'
 import { enforceRateLimit, magicLinkLimiter } from '../../../utils/rateLimit'
 import { isUuid } from '../../../utils/validation'
 import { logger } from '../../../utils/logger'
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
 
     const [rows] = await db.execute<RowDataPacket[]>(
       'SELECT `identifier` FROM `verification` WHERE `value` = ? AND `purpose` = ? AND `expiresAt` > NOW()',
-      [token, 'magic_link']
+      [hashToken(token), 'magic_link']
     )
 
     const pending = rows[0]
@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
 
     const [deleted] = await db.execute<ResultSetHeader>(
       'DELETE FROM `verification` WHERE `value` = ? AND `purpose` = ?',
-      [token, 'magic_link']
+      [hashToken(token), 'magic_link']
     )
 
     // Someone else already redeemed it in the moment between the two queries.

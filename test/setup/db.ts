@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import bcrypt from 'bcryptjs'
 import { v4 as uuidv4 } from 'uuid'
 import { setupDatabase, schemaReady } from '../../app/lib/databaseSetup'
+import { SESSION_COOKIE, hashToken } from '../../server/utils/auth'
 import { TEST_STORAGE } from './testConfig'
 
 // Fixtures and reset helpers shared by the integration and end-to-end tests.
@@ -83,6 +84,19 @@ export async function createTestUser(overrides: Partial<TestUser> = {}): Promise
   }
 
   return user
+}
+
+/**
+ * Sign an account in with a session row, and return the cookie to send. For
+ * guests, whose sign-in links are rate limited per address.
+ */
+export async function createTestSession(userId: string): Promise<string> {
+  const token = uuidv4()
+  await setupDatabase().execute(
+    'INSERT INTO `session` (`id`, `expiresAt`, `token`, `userId`) VALUES (?, ?, ?, ?)',
+    [uuidv4(), new Date(Date.now() + 60 * 60 * 1000), hashToken(token), userId]
+  )
+  return `${SESSION_COOKIE}=${token}`
 }
 
 /** Read one transfer row, or undefined once it has been swept. */

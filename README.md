@@ -412,10 +412,11 @@ would ever reclaim the disk.
 
 Session cookies backed by a `session` table, bcrypt password hashes in a separate
 `account` table, and one-time tokens in `verification` distinguished by purpose so
-a magic link can never be redeemed as a password reset. Sign-in, password reset
-and magic-link endpoints are rate limited per IP, and all of them answer
-identically for known and unknown addresses so the app can't be used to test
-whether someone has an account.
+a magic link can never be redeemed as a password reset. Session and one-time
+tokens are stored as SHA-256 hashes, so a copy of the database signs nobody in.
+Sign-in, password reset and magic-link endpoints are rate limited per IP, and all
+of them answer identically for known and unknown addresses so the app can't be
+used to test whether someone has an account.
 
 Guests authenticate only by magic link and are confined to the upload page —
 enforced in the route middleware and again in every API handler, since a guest's

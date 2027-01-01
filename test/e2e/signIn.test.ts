@@ -1,12 +1,13 @@
-import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import zlib from 'node:zlib'
 import type { RowDataPacket } from 'mysql2'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { setup, url } from '@nuxt/test-utils/e2e'
 import { setupDatabase } from '../../app/lib/databaseSetup'
+import { hashToken } from '../../server/utils/auth'
 import { TEST_APP_URL, testServerEnv } from '../setup/testConfig'
-import { createTestUser, migrateTestDatabase, resetState, type TestUser } from '../setup/db'
+import { createTestSession, createTestUser, migrateTestDatabase, resetState, type TestUser } from '../setup/db'
+import { startMailServer } from '../support/mailServer'
 // @ts-expect-error — plain JavaScript test fixtures, shared in shape with LokalBoards'.
 import { startFakeIdp } from '../support/fake-oidc.mjs'
 // @ts-expect-error — as above.
@@ -19,6 +20,7 @@ import { buildResponse, makeKeyPair, signAssertion } from '../support/fake-saml.
 
 const SAML_ISSUER = 'https://fake-idp.test/metadata'
 const keys = makeKeyPair()
+const mail = await startMailServer()
 const oidc = await startFakeIdp({
   clientId: 'lt-client',
   clientSecret: 'lt-secret',
@@ -38,6 +40,7 @@ await setup({
   build: true,
   env: {
     ...testServerEnv,
+    ...mail.env,
     NUXT_SSO_ENABLED: 'true',
     NUXT_SSO_ISSUER: oidc.issuer,
     NUXT_SSO_CLIENT_ID: 'lt-client',
@@ -61,6 +64,7 @@ await setup({
 afterAll(async () => {
   await oidc.stop()
   await strict.stop()
+  await mail.stop()
   keys.cleanup()
 })
 
@@ -81,23 +85,6 @@ async function sessionOf(cookie: string) {
   const response = await fetch(url('/api/auth/get-session'), { headers: { cookie } })
   return response.status === 200 ? (await response.json()).data?.user : null
 }
-
-/**
- * The code a row is waiting for, found from its hash. A million SHA-256 rounds
- * take a second or two here, which is also the point: the database holds no
- * code, only something that has to be searched for — fine for a test, useless
- * against a code that is good for ten minutes and five tries.
- */
-async function codeFor(rowId: string): Promise<string> {
-  const [rows] = await db().execute<RowDataPacket[]>('SELECT `codeHash` FROM `two_factor_codes` WHERE `id` = ?', [rowId])
-  const target = String(rows[0]?.codeHash)
-  for (let n = 0; n < 1_000_000; n++) {
-    const code = String(n).padStart(6, '0')
-    if (createHash('sha256').update(`${rowId}:${code}`).digest('hex') === target) return code
-  }
-  throw new Error('no code found for that row')
-}
-const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
 
 beforeAll(async () => {
   await migrateTestDatabase()
@@ -137,7 +124,7 @@ describe('two-factor sign-in', () => {
     expect(first.cookies.session_token).toBeUndefined()
     expect(first.cookies.two_factor).toBeTruthy()
 
-    const code = await codeFor(sha256(first.cookies.two_factor!))
+    const code = mail.codeFor(member.email)
     const wrongCode = String((Number(code) + 1) % 1_000_000).padStart(6, '0')
 
     const wrong = await verify(first.cookies, wrongCode)
@@ -169,7 +156,7 @@ describe('two-factor sign-in', () => {
     }).then(async r => ({ status: r.status, body: await r.json() }))
 
     expect((await change({ on: true })).body.data).toEqual({ sent: true })
-    const code = await codeFor(sha256(`settings:${member.id}`))
+    const code = mail.codeFor(member.email)
     expect((await change({ on: true, code: '000000' === code ? '000001' : '000000' })).body.error).toBe('TWO_FACTOR_WRONG_CODE')
     expect((await change({ on: true, code })).body.data).toEqual({ own: true })
 
@@ -196,6 +183,48 @@ describe('two-factor sign-in', () => {
     const refused = await patch(guest.id)
     expect(refused.status).toBe(400)
     expect((await refused.json()).error).toBe('TWO_FACTOR_MEMBERS_ONLY')
+  })
+})
+
+describe('sessions', () => {
+  const tokensOf = async (userId: string) => {
+    const [rows] = await db().execute<RowDataPacket[]>('SELECT `token` FROM `session` WHERE `userId` = ?', [userId])
+    return rows.map(row => String(row.token))
+  }
+  const post = (path: string, cookie: string, body: object = {}) => fetch(url(path), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', cookie },
+    body: JSON.stringify(body)
+  })
+
+  it('are stored hashed, and the hash does not sign anybody in', async () => {
+    const member = await createTestUser()
+    const token = cookiesOf(await post('/api/auth/sign-in', '', { email: member.email, password: member.password })).session_token!
+    expect(await sessionOf(`session_token=${token}`)).toMatchObject({ email: member.email })
+
+    const stored = await tokensOf(member.id)
+    expect(stored).toEqual([hashToken(token)])
+    expect(await sessionOf(`session_token=${stored[0]}`)).toBeNull()
+  })
+
+  it('end at sign-out, that one only', async () => {
+    const member = await createTestUser()
+    const [here, elsewhere] = [await createTestSession(member.id), await createTestSession(member.id)]
+    expect((await post('/api/auth/sign-out', here)).status).toBe(200)
+    expect(await sessionOf(here)).toBeNull()
+    expect(await sessionOf(elsewhere)).toMatchObject({ id: member.id })
+  })
+
+  it('end everywhere else when the password is changed, and go on here', async () => {
+    const member = await createTestUser()
+    const [here, elsewhere] = [await createTestSession(member.id), await createTestSession(member.id)]
+    const changed = await post('/api/auth/update-password', here, {
+      currentPassword: member.password,
+      newPassword: 'BrandNewPassword99'
+    })
+    expect(changed.status).toBe(200)
+    expect(await sessionOf(here)).toMatchObject({ id: member.id })
+    expect(await sessionOf(elsewhere)).toBeNull()
   })
 })
 
