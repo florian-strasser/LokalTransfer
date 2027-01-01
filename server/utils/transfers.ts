@@ -97,12 +97,15 @@ export interface TransferFile {
   storedName: string
   mimeType: string
   size: number
+  /** How often it has been downloaded, alone or inside the zip. The sender's
+      own downloads are not counted. */
+  downloadCount: number
 }
 
 /** Load a transfer's files, in upload order. */
 export async function loadTransferFiles(db: Pool, transferId: number): Promise<TransferFile[]> {
   const [files] = await db.execute<RowDataPacket[]>(
-    'SELECT id, filename, storedName, mimeType, size FROM `transfer_files` WHERE `transfer` = ? ORDER BY `id` ASC',
+    'SELECT id, filename, storedName, mimeType, size, downloadCount FROM `transfer_files` WHERE `transfer` = ? ORDER BY `id` ASC',
     [transferId]
   )
   return files.map((file: RowDataPacket) => ({
@@ -112,7 +115,8 @@ export async function loadTransferFiles(db: Pool, transferId: number): Promise<T
     mimeType: file.mimeType,
     // BIGINT comes back from mysql2 as a string once it exceeds the safe integer
     // range; Number() keeps the API shape consistent for the sizes we allow.
-    size: Number(file.size)
+    size: Number(file.size),
+    downloadCount: Number(file.downloadCount) || 0
   }))
 }
 

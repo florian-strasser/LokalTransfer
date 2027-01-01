@@ -143,3 +143,25 @@ export function retentionToExpiry(days: number): Date | null {
   if (!days) return null
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000)
 }
+
+// How often each file of a transfer may be downloaded. The interface offers a
+// handful of these; the API takes any whole number up to the cap. 0, null or an
+// absent field mean no limit, which is what every transfer had before limits
+// existed.
+export const DOWNLOAD_LIMIT_OPTIONS = [0, 1, 2, 3, 5, 10, 25] as const
+export const MAX_DOWNLOAD_LIMIT = 1000
+
+/**
+ * Read a download limit: `{ ok: true, value: null }` for none, a whole number
+ * from 1 to MAX_DOWNLOAD_LIMIT for a limit, `{ ok: false }` for anything else —
+ * a fraction, a negative number or text is a mistake to report, not to guess at.
+ */
+export function parseDownloadLimit(value: unknown): { ok: true, value: number | null } | { ok: false } {
+  if (value === undefined || value === null || value === '' || value === 0 || value === '0') {
+    return { ok: true, value: null }
+  }
+  if (typeof value !== 'number' && typeof value !== 'string') return { ok: false }
+  const num = Number(value)
+  if (!Number.isInteger(num) || num < 1 || num > MAX_DOWNLOAD_LIMIT) return { ok: false }
+  return { ok: true, value: num }
+}

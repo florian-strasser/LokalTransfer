@@ -126,7 +126,8 @@ const db = createPool({
             String(process.env.NUXT_MYSQL_SSL_REJECT_UNAUTHORIZED).toLowerCase() !== 'false'
         }
       }
-    : {})
+    // Needed to log in to a MySQL that has just started; see databaseSetup.ts.
+    : { allowPublicKeyRetrieval: true })
 })
 
 try {

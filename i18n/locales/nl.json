@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Dat e-mailadres en wachtwoord komen niet overeen.",
       "ACCOUNT_DISABLED": "Dit account is gedeactiveerd.",
       "TOO_MANY_REQUESTS": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
-      "INVALID_EMAIL": "Vul een geldig e-mailadres in."
+      "INVALID_EMAIL": "Vul een geldig e-mailadres in.",
+      "TWO_FACTOR_WRONG_CODE": "Die code klopt niet.",
+      "TWO_FACTOR_EXPIRED": "De code is verlopen of te vaak geprobeerd. Begin opnieuw om een nieuwe te krijgen.",
+      "TWO_FACTOR_WAIT": "Wacht een paar seconden voordat u een nieuwe code aanvraagt.",
+      "TWO_FACTOR_SEND_LIMIT": "Geen codes meer voor deze inlog. Begin opnieuw.",
+      "TWO_FACTOR_SEND_FAILED": "De code kon niet worden verstuurd. Probeer het zo opnieuw, of vraag het uw beheerder.",
+      "TWO_FACTOR_UNAVAILABLE": "Deze instantie kan geen e-mail versturen, dus ook geen code."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Deze overdracht verwijderen? De bestanden worden direct van de server verwijderd en de downloadlink werkt niet meer.",
     "deleted": "Overdracht verwijderd.",
     "linkOnly": "Alleen link",
-    "protected": "Wachtwoord"
+    "protected": "Wachtwoord",
+    "downloadLimit": "Eenmalige download | Max. {count} downloads",
+    "usedUp": "Opgebruikt"
   },
   "compose": {
     "title": "Nieuwe overdracht",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Gebruik een wachtwoord van minimaal 4 tekens.",
       "INVALID_LAYOUT": "Kies een geldige weergave.",
       "NOT_AN_IMAGE": "Dat bestand is geen afbeelding die we als achtergrond kunnen gebruiken.",
-      "BACKGROUND_TOO_LARGE": "Die achtergrondafbeelding is te groot (max. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Die achtergrondafbeelding is te groot (max. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Kies een geldige downloadlimiet."
     },
     "deliveryEmail": "Per e-mail",
     "deliveryLink": "Een link krijgen",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP of AVIF",
     "backgroundChoose": "Afbeelding kiezen",
     "backgroundChange": "Afbeelding wijzigen",
-    "backgroundRemove": "Achtergrond verwijderen"
+    "backgroundRemove": "Achtergrond verwijderen",
+    "downloadLimit": "Downloadlimiet",
+    "downloadLimitHint": "Hoe vaak elk bestand kan worden gedownload, los of in de ZIP. Zodra elk bestand zo vaak is gedownload, werkt de link niet meer en worden de bestanden verwijderd.",
+    "downloadLimitNone": "Geen limiet",
+    "downloadLimitCount": "Eén keer | {count} keer",
+    "notifyOnDownload": "Laat me weten wanneer de bestanden worden gedownload",
+    "notifyOnDownloadHint": "Eén e-mail aan u, bij de eerste download.",
+    "optionNoNotice": "Geen downloadmelding"
   },
   "retention": {
     "days": "{count} dag | {count} dagen",
@@ -179,6 +195,9 @@
     "password": "Wachtwoord",
     "unlock": "Ontgrendelen",
     "otherFiles": "Overige bestanden",
+    "limit": "Elk bestand kan één keer worden gedownload. | Elk bestand kan {count} keer worden gedownload.",
+    "remaining": "nog {count} download | nog {count} downloads",
+    "usedUp": "geen downloads meer over",
     "errors": {
       "INVALID_PASSWORD": "Dat wachtwoord klopt niet.",
       "LOCKED": "Voer eerst het wachtwoord in.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Gebruik een wachtwoord van minimaal 8 tekens.",
       "CANNOT_DEMOTE_SELF": "U kunt uw eigen beheerdersrechten niet intrekken.",
       "CANNOT_BAN_SELF": "U kunt uw eigen account niet deactiveren.",
-      "CANNOT_DELETE_SELF": "U kunt uw eigen account niet verwijderen."
+      "CANNOT_DELETE_SELF": "U kunt uw eigen account niet verwijderen.",
+      "TWO_FACTOR_UNAVAILABLE": "Inloggen in twee stappen heeft een mailserver nodig, en deze instantie heeft er geen.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Alleen teamleden loggen in met een wachtwoord; gasten krijgen hun link al per e-mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Geef de sleutel een naam.",
       "INVALID_EXPIRY": "Kies een geldige vervaldatum.",
       "TOO_MANY_KEYS": "U hebt al het maximale aantal sleutels. Trek er eerst een in."
+    }
+  },
+  "twoFactor": {
+    "title": "Inloggen in twee stappen",
+    "intro": "Telkens als u met uw wachtwoord inlogt, wordt er een code naar {email} gestuurd die u ook invoert. Wie uw wachtwoord kent, komt zonder uw mailbox toch niet binnen.",
+    "stateOn": "Aan: elke inlog vraagt om een code uit uw e-mail.",
+    "stateOff": "Uit: uw wachtwoord is genoeg om in te loggen.",
+    "requiredInstance": "Aan voor alle teamleden van deze instantie.",
+    "requiredAdmin": "Aan: een beheerder vereist het voor uw account.",
+    "switchOn": "Aanzetten",
+    "switchOff": "Uitzetten",
+    "confirmOn": "Er is een code onderweg naar {email}. Voer die in om inloggen in twee stappen aan te zetten.",
+    "confirmOff": "Er is een code onderweg naar {email}. Voer die in om inloggen in twee stappen uit te zetten.",
+    "confirm": "Bevestigen",
+    "switchedOn": "Inloggen in twee stappen staat aan",
+    "switchedOff": "Inloggen in twee stappen staat uit",
+    "unavailable": "Deze instantie verstuurt geen e-mail, dus een code kan nergens heen. Een beheerder kan een mailserver instellen.",
+    "sso": "U logt in via single sign-on; of er een tweede stap wordt gevraagd, bepaalt uw identiteitsprovider.",
+    "sent": "Er is een code onderweg naar {email}. Voer die in om het inloggen af te ronden.",
+    "code": "Code",
+    "resend": "Nieuwe code sturen",
+    "resent": "Er is een nieuwe code onderweg",
+    "require": "Inloggen in twee stappen vereisen",
+    "requireHint": "Vanaf de volgende inlog heeft het account naast het wachtwoord een code nodig die naar zijn e-mailadres gaat.",
+    "requireInstance": "Deze instantie vereist het van alle teamleden.",
+    "requireOwn": "De eigenaar heeft het ook zelf aangezet.",
+    "requireUnavailable": "Daarvoor is een mailserver nodig, en deze instantie heeft er geen."
+  },
+  "sso": {
+    "or": "of",
+    "errors": {
+      "provider_unreachable": "De identiteitsprovider is niet bereikbaar. Probeer het opnieuw of neem contact op met uw beheerder.",
+      "provider_error": "Uw identiteitsprovider heeft het inloggen geweigerd.",
+      "no_code": "Het inloggen is niet voltooid. Probeer het opnieuw.",
+      "state_mismatch": "Deze inlogpoging is verlopen. Probeer het opnieuw.",
+      "no_token": "De identiteitsprovider gaf geen token terug.",
+      "id_token_unreadable": "Het antwoord van de identiteitsprovider kon niet worden gelezen.",
+      "issuer_mismatch": "Het antwoord kwam van een onverwachte identiteitsprovider.",
+      "audience_mismatch": "Het antwoord is niet voor deze instantie uitgegeven.",
+      "id_token_expired": "Het inloggen duurde te lang. Probeer het opnieuw.",
+      "nonce_mismatch": "Deze inlogpoging kon niet worden geverifieerd. Probeer het opnieuw.",
+      "no_email": "Uw identiteitsprovider heeft geen e-mailadres doorgegeven.",
+      "domain_not_allowed": "Uw e-maildomein is op deze instantie niet toegestaan.",
+      "no_account": "U hebt hier nog geen account. Vraag een beheerder er een aan te maken.",
+      "account_disabled": "Dit account is gedeactiveerd.",
+      "session_failed": "De sessie kon niet worden aangemaakt. Probeer het opnieuw.",
+      "exchange_failed": "Het inloggen kon niet worden afgerond. Probeer het opnieuw.",
+      "no_assertion": "De identiteitsprovider stuurde geen assertion. Probeer het opnieuw.",
+      "assertion_invalid": "Het inloggen kon niet worden geverifieerd. Probeer het opnieuw of neem contact op met uw beheerder.",
+      "assertion_replayed": "Deze inlogpoging is al gebruikt. Probeer het opnieuw.",
+      "idp_initiated_disabled": "Deze instantie accepteert geen inlogpogingen die bij uw identiteitsprovider zijn gestart. Log hier in."
     }
   }
 }

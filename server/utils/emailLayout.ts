@@ -94,6 +94,17 @@ export const emailQuote = (html: string): string => `
   </tr>
 </table>`
 
+/**
+ * A one-time code, set large and spaced so it reads at a glance and copies
+ * cleanly. Digits only reach here, but it is escaped like everything else.
+ */
+export const emailCode = (code: string): string => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+  <tr>
+    <td align="center" style="padding:18px;background-color:#f4f4f5;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;color:#18181b;" class="lt-quote">${escapeHtml(code)}</td>
+  </tr>
+</table>`
+
 /** A horizontal rule that survives Outlook (which ignores border on <hr>). */
 export const emailDivider = (): string => `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">

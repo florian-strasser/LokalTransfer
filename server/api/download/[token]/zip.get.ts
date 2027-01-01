@@ -1,7 +1,11 @@
 import { ZipArchive } from 'archiver'
+import { setupDatabase } from '../../../../app/lib/databaseSetup'
 import {
+  claimFileDownload,
   contentDisposition,
+  isOwnDownload,
   isUnlocked,
+  noticeDownload,
   recordDownload,
   resolveDownload
 } from '../../../utils/download'
@@ -39,6 +43,22 @@ export default defineEventHandler(async (event) => {
   if (files.length === 0) {
     setResponseStatus(event, 404)
     return { error: 'NOT_FOUND' }
+  }
+
+  // Each file inside counts as one download of that file. A transfer with a
+  // limit gets a zip of the files that still have one left; the others are
+  // simply not in it. The sender's own download takes nothing and counts
+  // nothing.
+  const own = await isOwnDownload(event, transfer)
+  const db = setupDatabase()
+  const included = []
+  for (const file of files) {
+    if (own || await claimFileDownload(db, transfer, file.id)) included.push(file)
+  }
+
+  if (included.length === 0) {
+    setResponseStatus(event, 410)
+    return { error: 'DOWNLOAD_LIMIT_REACHED' }
   }
 
   // Named after the transfer so a downloads folder full of these is still
@@ -94,7 +114,7 @@ export default defineEventHandler(async (event) => {
     return candidate
   }
 
-  for (const file of files) {
+  for (const file of included) {
     const path = resolveStoredFile(transfer.id, file.storedName, event)
     if (!path) continue
 
@@ -110,7 +130,10 @@ export default defineEventHandler(async (event) => {
     archive.file(path, { name: uniqueName(cleanFilename(file.filename) || 'file') })
   }
 
-  await recordDownload(transfer.id)
+  if (!own) {
+    await recordDownload(transfer.id)
+    noticeDownload(event, transfer, files, { zip: true }).catch(() => {})
+  }
 
   // Not awaited: finalize() resolves only once every byte has been written to the
   // response, and the stream has to be returned to h3 for that to happen at all.

@@ -105,6 +105,61 @@ export default defineNuxtConfig({
     // not a standing login.
     guestSessionMaxAgeHours: '12',
     magicLinkMaxAgeMinutes: '30',
+    // --- Single sign-on (OpenID Connect and SAML 2.0) -----------------------
+    // Off unless a provider is configured well enough to use. Named providers
+    // beyond these (NUXT_SSO_PROVIDERS=acme,partner with NUXT_SSO_ACME_ISSUER and
+    // so on) are read from the environment when somebody signs in, since their
+    // names are not known here. As in LokalBoards; see server/utils/sso.ts,
+    // saml.ts and ssoProviders.ts, and the Single sign-on page of the docs.
+    ssoEnabled: '',
+    ssoLabel: '',
+    ssoIssuer: '',
+    ssoClientId: '',
+    ssoClientSecret: '',
+    ssoScopes: '',
+    // "auto" creates a team member's account on first sign-in; "existing" only
+    // lets in people an administrator has already added.
+    ssoProvision: '',
+    ssoAllowedDomains: '',
+    ssoAdminClaim: '',
+    ssoAdminValue: '',
+    ssoClaimSubject: '',
+    ssoClaimEmail: '',
+    ssoClaimName: '',
+    ssoAuthorizationUrl: '',
+    ssoTokenUrl: '',
+    ssoUserinfoUrl: '',
+    ssoDomains: '',
+    ssoProviders: '',
+    samlEnabled: '',
+    samlLabel: '',
+    samlEntryPoint: '',
+    samlIdpCert: '',
+    samlIdpIssuer: '',
+    samlEntityId: '',
+    samlIdentifierFormat: '',
+    samlSignatureAlgorithm: '',
+    samlClockSkewSeconds: '',
+    samlDisableRequestedAuthnContext: '',
+    samlWantResponseSigned: '',
+    samlAttributeSubject: '',
+    samlAttributeEmail: '',
+    samlAttributeName: '',
+    samlAdminAttribute: '',
+    samlAdminValue: '',
+    samlProvision: '',
+    samlAllowedDomains: '',
+    samlDomains: '',
+    samlProviders: '',
+    samlDecryptionKey: '',
+    samlDecryptionCert: '',
+    samlAllowIdpInitiated: '',
+
+    // "true" asks every member for a code by e-mail after the password, from
+    // their next sign-in on. Members can also switch it on for themselves, and
+    // an administrator can require it of one account. Needs a mail server.
+    // See server/utils/twoFactor.ts.
+    requireTwoFactor: '',
 
     // First-run administrator. Because there is no public signup, an instance
     // with no admin can't create one through the UI — so these seed one at

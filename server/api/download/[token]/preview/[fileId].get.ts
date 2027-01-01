@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs'
-import { isUnlocked, resolveDownload } from '../../../../utils/download'
+import { isUnlocked, remainingDownloads, resolveDownload } from '../../../../utils/download'
 import { downloadLimiter, enforceRateLimit } from '../../../../utils/rateLimit'
 import { detectImageMime, inlineImageHeaders } from '../../../../utils/images'
 import { resolveStoredFile } from '../../../../utils/storage'
@@ -39,7 +39,9 @@ export default defineEventHandler(async (event) => {
 
     const fileId = toPositiveInt(getRouterParam(event, 'fileId'))
     const file = resolution.files.find(candidate => candidate.id === fileId)
-    if (!file) {
+    // A file with no downloads left is not shown either: a full-size preview of
+    // a picture is the picture.
+    if (!file || remainingDownloads(resolution.transfer, file) === 0) {
       setResponseStatus(event, 404)
       return { error: 'NOT_FOUND' }
     }

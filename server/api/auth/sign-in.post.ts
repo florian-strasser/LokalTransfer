@@ -4,6 +4,7 @@ import { setupDatabase } from '../../../app/lib/databaseSetup'
 import { createSession } from '../../utils/auth'
 import { blockIfRateLimited, recordFailure, signInLimiter } from '../../utils/rateLimit'
 import { isValidEmail, isValidPassword, normalizeEmail } from '../../utils/validation'
+import { startSignIn, twoFactorStateOf } from '../../utils/twoFactor'
 import { logger } from '../../utils/logger'
 
 // A bcrypt hash of a value nobody knows. Compared against when there is no user
@@ -37,7 +38,7 @@ export default defineEventHandler(async (event) => {
     const db = setupDatabase()
 
     const [users] = await db.execute<RowDataPacket[]>(
-      'SELECT id, name, email, role, type, banned FROM `user` WHERE `email` = ?',
+      'SELECT id, name, email, role, type, banned, twoFactor, twoFactorRequired FROM `user` WHERE `email` = ?',
       [normalizeEmail(email)]
     )
     const user = users[0]
@@ -76,6 +77,23 @@ export default defineEventHandler(async (event) => {
     if (user.banned) {
       setResponseStatus(event, 403)
       return { error: 'ACCOUNT_DISABLED' }
+    }
+
+    // The right password, and an account that asks for a code as well: the code
+    // goes to its address, and the session waits for it (see twoFactor.ts). Only
+    // now, after the password, so the answer says nothing about an account to
+    // somebody who does not know it.
+    if (twoFactorStateOf(user).enabled) {
+      const started = await startSignIn(event, db, user.id)
+      if (started === 'busy') {
+        setResponseStatus(event, 429)
+        return { error: 'TOO_MANY_REQUESTS' }
+      }
+      if (started !== 'sent') {
+        setResponseStatus(event, 503)
+        return { error: 'TWO_FACTOR_SEND_FAILED' }
+      }
+      return { data: { twoFactor: true } }
     }
 
     const sessionResult = await createSession(event, user.id, 'member')

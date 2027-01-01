@@ -475,3 +475,113 @@ describe('default background', () => {
     expect((await setDefault(`session_token=${token}`, PNG, 'office.png')).status).toBe(403)
   })
 })
+
+describe('download limits', () => {
+  // Fetched as a recipient: no session cookie, so the sender's own downloads —
+  // which take nothing from the allowance — are kept out of it.
+  async function fetchAs(path: string, cookie?: string) {
+    const response = await fetch(url(path), cookie ? { headers: { cookie } } : undefined)
+    await response.arrayBuffer()
+    return response.status
+  }
+
+  async function sendTwoFiles(cookie: string, body: Record<string, unknown>) {
+    const created = await $fetch<{ data: { id: number, token: string } }>('/api/transfers', {
+      method: 'POST',
+      headers: { cookie, 'Content-Type': 'application/json' },
+      body: { retentionDays: 7, recipients: [], ...body }
+    })
+    const first = await upload(cookie, created.data.id, 'one.txt', 'one')
+    const second = await upload(cookie, created.data.id, 'two.txt', 'two')
+    await $fetch(`/api/transfers/${created.data.id}/send`, { method: 'POST', headers: { cookie } })
+    return { ...created.data, files: [first.data.id, second.data.id] }
+  }
+
+  it('lets each file go once, alone or in the zip, and then the link is gone', async () => {
+    const cookie = await signIn(member)
+    const transfer = await sendTwoFiles(cookie, { maxDownloads: 1 })
+
+    // The first file alone, then the zip — which carries only the second now.
+    expect(await fetchAs(`/api/download/${transfer.token}/file/${transfer.files[0]}`)).toBe(200)
+    expect(await fetchAs(`/api/download/${transfer.token}/file/${transfer.files[0]}`)).toBe(410)
+
+    const meta = await $fetch<{ data: { maxDownloads: number, files: { remaining: number }[] } }>(
+      `/api/download/${transfer.token}`
+    )
+    expect(meta.data.maxDownloads).toBe(1)
+    expect(meta.data.files.map(f => f.remaining)).toEqual([0, 1])
+
+    expect(await fetchAs(`/api/download/${transfer.token}/zip`)).toBe(200)
+
+    // Every file used: the transfer answers like an expired one.
+    expect(await fetchAs(`/api/download/${transfer.token}`)).toBe(404)
+    expect(await fetchAs(`/api/download/${transfer.token}/zip`)).toBe(404)
+  })
+
+  it('does not count the sender\'s own downloads', async () => {
+    const cookie = await signIn(member)
+    const transfer = await sendTwoFiles(cookie, { maxDownloads: 1 })
+
+    expect(await fetchAs(`/api/download/${transfer.token}/zip`, cookie)).toBe(200)
+    expect(await fetchAs(`/api/download/${transfer.token}/zip`, cookie)).toBe(200)
+
+    // Still the recipient's to take.
+    expect(await fetchAs(`/api/download/${transfer.token}/zip`)).toBe(200)
+
+    const [rows] = await setupDatabase().execute(
+      'SELECT `downloadCount`, `downloadNotifiedAt` FROM `transfers` WHERE `id` = ?',
+      [transfer.id]
+    ) as [{ downloadCount: number, downloadNotifiedAt: Date | null }[], unknown]
+    expect(rows[0]!.downloadCount).toBe(1)
+  })
+
+  it('refuses a limit that is not a whole number in range', async () => {
+    const cookie = await signIn(member)
+    for (const maxDownloads of [-1, 2.5, 5000, 'often']) {
+      const response = await fetch(url('/api/transfers'), {
+        method: 'POST',
+        headers: { cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ retentionDays: 7, recipients: [], maxDownloads })
+      })
+      expect(response.status, String(maxDownloads)).toBe(400)
+      expect((await response.json()).error).toBe('INVALID_DOWNLOAD_LIMIT')
+    }
+  })
+})
+
+describe('download notice', () => {
+  async function noticedAt(transferId: number) {
+    const [rows] = await setupDatabase().execute(
+      'SELECT `downloadNotifiedAt` FROM `transfers` WHERE `id` = ?',
+      [transferId]
+    ) as [{ downloadNotifiedAt: Date | null }[], unknown]
+    return rows[0]!.downloadNotifiedAt
+  }
+
+  it('goes out once, at the first download by somebody else', async () => {
+    const cookie = await signIn(member)
+    const transfer = await sendTransfer(cookie, {})
+
+    // The sender looking at their own transfer is not a download worth a mail.
+    await (await fetch(url(`/api/download/${transfer.token}/file/${transfer.fileId}`), { headers: { cookie } })).arrayBuffer()
+    expect(await noticedAt(transfer.id)).toBeNull()
+
+    await (await fetch(url(`/api/download/${transfer.token}/file/${transfer.fileId}`))).arrayBuffer()
+    // Sent after the bytes, not before; give it a moment.
+    await expect.poll(() => noticedAt(transfer.id), { timeout: 5000 }).not.toBeNull()
+    const first = await noticedAt(transfer.id)
+
+    await (await fetch(url(`/api/download/${transfer.token}/zip`))).arrayBuffer()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    expect(await noticedAt(transfer.id)).toEqual(first)
+  })
+
+  it('stays quiet when the sender switched it off', async () => {
+    const cookie = await signIn(member)
+    const transfer = await sendTransfer(cookie, { notifyOnDownload: false })
+
+    await (await fetch(url(`/api/download/${transfer.token}/file/${transfer.fileId}`))).arrayBuffer()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    expect(await noticedAt(transfer.id)).toBeNull()
+  })
+})

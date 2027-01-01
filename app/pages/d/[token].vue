@@ -23,6 +23,8 @@ interface DownloadFile {
   size: number
   /** Decided by the file's own bytes on the server, not its name or declared type. */
   isImage: boolean
+  /** Downloads this file has left, or null when the transfer has no limit. */
+  remaining: number | null
 }
 
 interface DownloadData {
@@ -36,6 +38,8 @@ interface DownloadData {
   sentAt?: string
   expiresAt?: string | null
   totalSize?: number
+  /** How often each file may be downloaded, or null for no limit. */
+  maxDownloads?: number | null
   files?: DownloadFile[]
 }
 
@@ -96,10 +100,23 @@ async function unlock() {
   }
 }
 
+// --- Download limit ----------------------------------------------------------
+// A file with no downloads left stays in the list, greyed, so the recipient can
+// see what the transfer held — but it is no longer offered, and not previewed.
+const usedUp = (file: DownloadFile) => file.remaining === 0
+const limited = computed(() => Boolean(transfer.value?.maxDownloads))
+
+// A download is a plain link, so the page never hears how it went. With a limit
+// the counts it shows would go stale, so it asks again once the browser has had
+// a moment to start the download.
+function afterDownload() {
+  if (limited.value) setTimeout(() => refresh(), 1500)
+}
+
 // Images lead the gallery; anything else is listed underneath, since a grid of
 // generic file icons helps nobody.
-const galleryImages = computed(() => files.value.filter(file => file.isImage))
-const otherFiles = computed(() => files.value.filter(file => !file.isImage))
+const galleryImages = computed(() => files.value.filter(file => file.isImage && !usedUp(file)))
+const otherFiles = computed(() => files.value.filter(file => !file.isImage || usedUp(file)))
 </script>
 
 <template>
@@ -229,13 +246,21 @@ const otherFiles = computed(() => files.value.filter(file => !file.isImage))
             </span>
 
             <AppButton
-              v-if="files.length > 1"
+              v-if="files.filter(file => !usedUp(file)).length > 1"
               :to="zipUrl"
               external
               :label="t('download.downloadAll')"
               :icon="FolderArchive"
+              @click="afterDownload"
             />
           </div>
+
+          <p
+            v-if="transfer.maxDownloads"
+            class="rounded-lg bg-elevated px-3 py-2 text-sm text-muted"
+          >
+            {{ t('download.limit', { count: transfer.maxDownloads }, transfer.maxDownloads) }}
+          </p>
         </div>
 
         <!-- Gallery ------------------------------------------------------- -->
@@ -255,6 +280,7 @@ const otherFiles = computed(() => files.value.filter(file => !file.isImage))
                 :href="fileUrl(file.id)"
                 class="block focus:outline-none"
                 :aria-label="`${t('download.downloadFile')}: ${file.filename}`"
+                @click="afterDownload"
               >
                 <img
                   :src="previewUrl(file.id)"
@@ -300,16 +326,26 @@ const otherFiles = computed(() => files.value.filter(file => !file.isImage))
                 aria-hidden="true"
               />
 
-              <div class="min-w-0 flex-1">
+              <div
+                class="min-w-0 flex-1"
+                :class="usedUp(file) ? 'opacity-60' : ''"
+              >
                 <p class="truncate text-sm text-default">
                   {{ file.filename }}
                 </p>
                 <p class="text-xs text-muted">
                   {{ formatBytes(file.size) }}
+                  <template v-if="usedUp(file)">
+                    · {{ t('download.usedUp') }}
+                  </template>
+                  <template v-else-if="file.remaining !== null">
+                    · {{ t('download.remaining', { count: file.remaining }, file.remaining) }}
+                  </template>
                 </p>
               </div>
 
               <AppButton
+                v-if="!usedUp(file)"
                 :to="fileUrl(file.id)"
                 external
                 :icon="Download"
@@ -317,6 +353,7 @@ const otherFiles = computed(() => files.value.filter(file => !file.isImage))
                 variant="subtle"
                 size="sm"
                 :aria-label="`${t('download.downloadFile')}: ${file.filename}`"
+                @click="afterDownload"
               />
             </li>
           </ul>

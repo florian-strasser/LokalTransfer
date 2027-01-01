@@ -30,9 +30,10 @@ something that works in both directions.
 
 **Sharing.** A transfer can go out by e-mail, or the sender can just take the
 link and pass it on themselves — by message, chat, or their own mail client.
-Either way it can be protected with a password, and presented either as a plain
-file list or as a gallery of image thumbnails, which is what makes it usable for
-a project shoot or a family event.
+Either way it can be protected with a password, limited to a number of downloads
+(once, say), and presented either as a plain file list or as a gallery of image
+thumbnails, which is what makes it usable for a project shoot or a family event.
+The sender gets an e-mail at the first download.
 
 **Expiry.** Every transfer has a retention period (14 days by default, up to 90,
 or no expiry at all). Once it lapses the download link stops working immediately,
@@ -40,7 +41,9 @@ and a scheduled task deletes the files from disk and the rows from the database.
 
 **No public sign-up.** Accounts only exist because an administrator created them.
 That is the whole access-control model: anyone who can upload is someone you put
-on the list.
+on the list. Team members can sign in through your own identity provider
+instead (OpenID Connect or SAML), and a password can be backed by a code sent by
+e-mail at every sign-in.
 
 ## Setup
 
@@ -116,6 +119,8 @@ or the database. See `.env.example` for the full list; the ones worth knowing:
 | `NUXT_SESSION_MAX_AGE_DAYS` | `7` | Member session lifetime |
 | `NUXT_GUEST_SESSION_MAX_AGE_HOURS` | `12` | Guest session lifetime |
 | `NUXT_ADMIN_EMAIL` / `_PASSWORD` | — | Seeds the first admin; ignored once one exists |
+| `NUXT_REQUIRE_TWO_FACTOR` | — | `true` asks every team member for a code by e-mail after the password |
+| `NUXT_SSO_*`, `NUXT_SAML_*` | off | Single sign-on through OpenID Connect or SAML 2.0 — see [the docs](https://lokaltransfer.com/docs/single-sign-on) |
 
 ### Colours
 
@@ -185,8 +190,11 @@ without flattening the image into grey.
 | Password | Optional. Recipients enter it once, then the whole transfer stays open in that browser for 12 hours |
 | Presentation | **File list** or **gallery** — a grid of image thumbnails, with non-images listed underneath |
 | Background | Per-transfer image, overriding the instance default |
+| Download limit | How often each file may be downloaded, alone or in the zip. When every file has been, the link stops working and the transfer is deleted a day later |
+| Download notice | On by default: one e-mail to the sender at the first download |
 
-Guests get none of these. They're depositing files for someone here, not
+Guests get none of these, except the download notice: a guest is always told
+when the team member fetches their files. They're depositing files for someone here, not
 publishing a page, so their transfers use the instance defaults.
 
 ### How password protection works

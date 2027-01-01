@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Esa dirección de correo y esa contraseña no coinciden.",
       "ACCOUNT_DISABLED": "Esta cuenta ha sido desactivada.",
       "TOO_MANY_REQUESTS": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
-      "INVALID_EMAIL": "Introduzca una dirección de correo válida."
+      "INVALID_EMAIL": "Introduzca una dirección de correo válida.",
+      "TWO_FACTOR_WRONG_CODE": "Ese código no es correcto.",
+      "TWO_FACTOR_EXPIRED": "El código ha caducado o se ha probado demasiadas veces. Empiece de nuevo para recibir otro.",
+      "TWO_FACTOR_WAIT": "Espere unos segundos antes de pedir otro código.",
+      "TWO_FACTOR_SEND_LIMIT": "No hay más códigos para este inicio de sesión. Empiece de nuevo.",
+      "TWO_FACTOR_SEND_FAILED": "No se pudo enviar el código. Inténtelo de nuevo en un momento o consulte a su administrador.",
+      "TWO_FACTOR_UNAVAILABLE": "Esta instancia no puede enviar correos, así que no puede enviar un código."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "¿Eliminar esta transferencia? Los archivos se eliminarán del servidor de inmediato y el enlace de descarga dejará de funcionar.",
     "deleted": "Transferencia eliminada.",
     "linkOnly": "Solo enlace",
-    "protected": "Contraseña"
+    "protected": "Contraseña",
+    "downloadLimit": "Descarga única | Máx. {count} descargas",
+    "usedUp": "Agotada"
   },
   "compose": {
     "title": "Nueva transferencia",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Use una contraseña de al menos 4 caracteres.",
       "INVALID_LAYOUT": "Elija una presentación válida.",
       "NOT_AN_IMAGE": "Ese archivo no es una imagen que podamos usar como fondo.",
-      "BACKGROUND_TOO_LARGE": "Esa imagen de fondo es demasiado grande (máx. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Esa imagen de fondo es demasiado grande (máx. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Elija un límite de descargas válido."
     },
     "deliveryEmail": "Por correo electrónico",
     "deliveryLink": "Obtener un enlace",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP o AVIF",
     "backgroundChoose": "Elegir imagen",
     "backgroundChange": "Cambiar imagen",
-    "backgroundRemove": "Quitar fondo"
+    "backgroundRemove": "Quitar fondo",
+    "downloadLimit": "Límite de descargas",
+    "downloadLimitHint": "Cuántas veces puede descargarse cada archivo, suelto o en el ZIP. Cuando todos se han descargado esas veces, el enlace deja de funcionar y los archivos se eliminan.",
+    "downloadLimitNone": "Sin límite",
+    "downloadLimitCount": "Una vez | {count} veces",
+    "notifyOnDownload": "Avisarme cuando se descarguen los archivos",
+    "notifyOnDownloadHint": "Un correo para usted, en la primera descarga.",
+    "optionNoNotice": "Sin aviso de descarga"
   },
   "retention": {
     "days": "{count} día | {count} días",
@@ -179,6 +195,9 @@
     "password": "Contraseña",
     "unlock": "Desbloquear",
     "otherFiles": "Otros archivos",
+    "limit": "Cada archivo puede descargarse una vez. | Cada archivo puede descargarse {count} veces.",
+    "remaining": "queda {count} descarga | quedan {count} descargas",
+    "usedUp": "no quedan descargas",
     "errors": {
       "INVALID_PASSWORD": "Esa contraseña no es correcta.",
       "LOCKED": "Introduzca primero la contraseña.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Use una contraseña de al menos 8 caracteres.",
       "CANNOT_DEMOTE_SELF": "No puede quitarse sus propios derechos de administrador.",
       "CANNOT_BAN_SELF": "No puede desactivar su propia cuenta.",
-      "CANNOT_DELETE_SELF": "No puede eliminar su propia cuenta."
+      "CANNOT_DELETE_SELF": "No puede eliminar su propia cuenta.",
+      "TWO_FACTOR_UNAVAILABLE": "El inicio de sesión en dos pasos necesita un servidor de correo y esta instancia no tiene ninguno configurado.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Solo los miembros del equipo inician sesión con contraseña; los invitados ya reciben su enlace por correo."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Dé un nombre a la clave.",
       "INVALID_EXPIRY": "Elija una caducidad válida.",
       "TOO_MANY_KEYS": "Ya tiene el número máximo de claves. Revoque una primero."
+    }
+  },
+  "twoFactor": {
+    "title": "Inicio de sesión en dos pasos",
+    "intro": "Cada vez que inicie sesión con su contraseña, se envía a {email} un código que también debe introducir. Quien conozca su contraseña no podrá entrar sin su buzón.",
+    "stateOn": "Activado: cada inicio de sesión pide un código de su correo.",
+    "stateOff": "Desactivado: su contraseña basta para iniciar sesión.",
+    "requiredInstance": "Activado para todos los miembros del equipo de esta instancia.",
+    "requiredAdmin": "Activado: un administrador lo exige para su cuenta.",
+    "switchOn": "Activar",
+    "switchOff": "Desactivar",
+    "confirmOn": "Hay un código en camino a {email}. Introdúzcalo para activar el inicio de sesión en dos pasos.",
+    "confirmOff": "Hay un código en camino a {email}. Introdúzcalo para desactivar el inicio de sesión en dos pasos.",
+    "confirm": "Confirmar",
+    "switchedOn": "El inicio de sesión en dos pasos está activado",
+    "switchedOff": "El inicio de sesión en dos pasos está desactivado",
+    "unavailable": "Esta instancia no envía correos, así que no hay adónde enviar un código. Un administrador puede configurar un servidor de correo.",
+    "sso": "Usted inicia sesión mediante inicio de sesión único; si se pide un segundo paso lo decide su proveedor de identidad.",
+    "sent": "Hay un código en camino a {email}. Introdúzcalo para terminar de iniciar sesión.",
+    "code": "Código",
+    "resend": "Enviar un código nuevo",
+    "resent": "Hay un código nuevo en camino",
+    "require": "Exigir inicio de sesión en dos pasos",
+    "requireHint": "Desde el próximo inicio de sesión, la cuenta necesita, además de la contraseña, un código enviado a su dirección de correo.",
+    "requireInstance": "Esta instancia lo exige a todos los miembros del equipo.",
+    "requireOwn": "Su titular también lo ha activado.",
+    "requireUnavailable": "Necesita un servidor de correo y esta instancia no tiene ninguno configurado."
+  },
+  "sso": {
+    "or": "o",
+    "errors": {
+      "provider_unreachable": "No se pudo contactar con el proveedor de identidad. Inténtelo de nuevo o consulte a su administrador.",
+      "provider_error": "Su proveedor de identidad ha rechazado el inicio de sesión.",
+      "no_code": "El inicio de sesión no se completó. Inténtelo de nuevo.",
+      "state_mismatch": "Este inicio de sesión ha caducado. Inténtelo de nuevo.",
+      "no_token": "El proveedor de identidad no devolvió ningún token.",
+      "id_token_unreadable": "No se pudo leer la respuesta del proveedor de identidad.",
+      "issuer_mismatch": "La respuesta procede de un proveedor de identidad inesperado.",
+      "audience_mismatch": "La respuesta no se emitió para esta instancia.",
+      "id_token_expired": "El inicio de sesión tardó demasiado. Inténtelo de nuevo.",
+      "nonce_mismatch": "No se pudo verificar este inicio de sesión. Inténtelo de nuevo.",
+      "no_email": "Su proveedor de identidad no proporcionó una dirección de correo.",
+      "domain_not_allowed": "Su dominio de correo no está permitido en esta instancia.",
+      "no_account": "Todavía no tiene una cuenta aquí. Pida a un administrador que la cree.",
+      "account_disabled": "Esta cuenta ha sido desactivada.",
+      "session_failed": "No se pudo crear la sesión. Inténtelo de nuevo.",
+      "exchange_failed": "No se pudo completar el inicio de sesión. Inténtelo de nuevo.",
+      "no_assertion": "El proveedor de identidad no envió ninguna aserción. Inténtelo de nuevo.",
+      "assertion_invalid": "No se pudo verificar el inicio de sesión. Inténtelo de nuevo o consulte a su administrador.",
+      "assertion_replayed": "Este inicio de sesión ya se ha utilizado. Inténtelo de nuevo.",
+      "idp_initiated_disabled": "Esta instancia no acepta inicios de sesión iniciados en su proveedor de identidad. Inicie sesión desde aquí."
     }
   }
 }

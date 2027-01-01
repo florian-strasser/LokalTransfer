@@ -94,6 +94,30 @@ const en = {
   resetButton: 'Choose a new password',
   resetIgnore: 'If you did not request this, you can ignore this e-mail — your password stays unchanged.',
 
+  // --- The first download ---------------------------------------------------
+  downloadNoticeSubject: 'Your files have been downloaded',
+  downloadNoticeSubjectNamed: 'Your files have been downloaded: {subject}',
+  downloadNoticePreheader: 'First downloaded on {date}',
+  downloadNoticeHeading: 'Your files have been downloaded',
+  downloadNoticeIntro: 'The file you sent on {sent} was downloaded for the first time on {date}. | The {count} files you sent on {sent} were downloaded for the first time on {date}.',
+  downloadNoticeZip: 'All files were downloaded together as a ZIP.',
+  downloadNoticeFile: 'Downloaded: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Open transfer',
+  downloadNoticeFooter: 'You are receiving this because you sent these files. It is sent once, at the first download; later downloads are not reported.',
+
+  // --- Two-factor sign-in ----------------------------------------------------
+  twoFactorSignInSubject: 'Your sign-in code',
+  twoFactorChangeSubject: 'Your confirmation code',
+  twoFactorPreheader: 'Valid for ten minutes',
+  twoFactorSignInIntro: 'Hello {name}, here is your code for signing in to {appName}:',
+  twoFactorEnableIntro: 'Hello {name}, this code switches on two-factor sign-in for your account on {appName}:',
+  twoFactorDisableIntro: 'Hello {name}, this code switches off two-factor sign-in for your account on {appName}:',
+  twoFactorValidity: 'It works for ten minutes, once.',
+  twoFactorSignInWarning: 'If you did not just sign in, somebody else knows your password: change it.',
+  twoFactorEnableWarning: 'If you did not ask for it, ignore this e-mail and nothing changes.',
+  twoFactorDisableWarning: 'If you did not ask for it, somebody is signed in to your account: change your password.',
+  twoFactorFooter: 'Never pass this code on. Nobody from {appName} will ever ask you for it.',
+
   // --- Shared -----------------------------------------------------------------
   messageFrom: 'Message from {sender}:',
   totalSize: '{count} file · {size} | {count} files · {size}'
@@ -166,6 +190,28 @@ const de: typeof en = {
   resetButton: 'Neues Passwort wählen',
   resetIgnore: 'Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren — Ihr Passwort bleibt unverändert.',
 
+  downloadNoticeSubject: 'Ihre Dateien wurden heruntergeladen',
+  downloadNoticeSubjectNamed: 'Ihre Dateien wurden heruntergeladen: {subject}',
+  downloadNoticePreheader: 'Zum ersten Mal heruntergeladen am {date}',
+  downloadNoticeHeading: 'Ihre Dateien wurden heruntergeladen',
+  downloadNoticeIntro: 'Die Datei, die Sie am {sent} gesendet haben, wurde am {date} zum ersten Mal heruntergeladen. | Die {count} Dateien, die Sie am {sent} gesendet haben, wurden am {date} zum ersten Mal heruntergeladen.',
+  downloadNoticeZip: 'Heruntergeladen wurden alle Dateien zusammen als ZIP.',
+  downloadNoticeFile: 'Heruntergeladen wurde: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Übertragung öffnen',
+  downloadNoticeFooter: 'Sie erhalten diese E-Mail, weil Sie diese Dateien gesendet haben. Sie wird einmalig beim ersten Download versendet; weitere Downloads werden nicht gemeldet.',
+
+  twoFactorSignInSubject: 'Ihr Anmeldecode',
+  twoFactorChangeSubject: 'Ihr Bestätigungscode',
+  twoFactorPreheader: 'Zehn Minuten lang gültig',
+  twoFactorSignInIntro: 'Hallo {name}, hier ist Ihr Code für die Anmeldung bei {appName}:',
+  twoFactorEnableIntro: 'Hallo {name}, mit diesem Code schalten Sie die Zwei-Faktor-Anmeldung für Ihr Konto bei {appName} ein:',
+  twoFactorDisableIntro: 'Hallo {name}, mit diesem Code schalten Sie die Zwei-Faktor-Anmeldung für Ihr Konto bei {appName} aus:',
+  twoFactorValidity: 'Er gilt zehn Minuten lang und nur einmal.',
+  twoFactorSignInWarning: 'Wenn Sie sich nicht gerade angemeldet haben, kennt jemand anderes Ihr Passwort: Ändern Sie es.',
+  twoFactorEnableWarning: 'Wenn Sie das nicht angefordert haben, ignorieren Sie diese E-Mail – es ändert sich nichts.',
+  twoFactorDisableWarning: 'Wenn Sie das nicht angefordert haben, ist jemand in Ihrem Konto angemeldet: Ändern Sie Ihr Passwort.',
+  twoFactorFooter: 'Geben Sie diesen Code niemals weiter. Niemand von {appName} wird Sie danach fragen.',
+
   messageFrom: 'Nachricht von {sender}:',
   totalSize: '{count} Datei · {size} | {count} Dateien · {size}'
 }
@@ -236,6 +282,28 @@ const fr: typeof en = {
   resetIntro: 'Une réinitialisation du mot de passe a été demandée pour votre compte {appName}. Le lien est valable 24 heures.',
   resetButton: 'Choisir un nouveau mot de passe',
   resetIgnore: 'Si vous n\'êtes pas à l\'origine de cette demande, vous pouvez ignorer cet e-mail : votre mot de passe reste inchangé.',
+
+  downloadNoticeSubject: 'Vos fichiers ont été téléchargés',
+  downloadNoticeSubjectNamed: 'Vos fichiers ont été téléchargés : {subject}',
+  downloadNoticePreheader: 'Premier téléchargement le {date}',
+  downloadNoticeHeading: 'Vos fichiers ont été téléchargés',
+  downloadNoticeIntro: 'Le fichier que vous avez envoyé le {sent} a été téléchargé pour la première fois le {date}. | Les {count} fichiers que vous avez envoyés le {sent} ont été téléchargés pour la première fois le {date}.',
+  downloadNoticeZip: 'Tous les fichiers ont été téléchargés ensemble au format ZIP.',
+  downloadNoticeFile: 'Fichier téléchargé : <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Ouvrir le transfert',
+  downloadNoticeFooter: 'Vous recevez cet e-mail parce que vous avez envoyé ces fichiers. Il est envoyé une seule fois, au premier téléchargement ; les téléchargements suivants ne sont pas signalés.',
+
+  twoFactorSignInSubject: 'Votre code de connexion',
+  twoFactorChangeSubject: 'Votre code de confirmation',
+  twoFactorPreheader: 'Valable dix minutes',
+  twoFactorSignInIntro: 'Bonjour {name}, voici votre code pour vous connecter à {appName} :',
+  twoFactorEnableIntro: 'Bonjour {name}, ce code active la connexion à deux facteurs de votre compte sur {appName} :',
+  twoFactorDisableIntro: 'Bonjour {name}, ce code désactive la connexion à deux facteurs de votre compte sur {appName} :',
+  twoFactorValidity: 'Il est valable dix minutes, une seule fois.',
+  twoFactorSignInWarning: 'Si vous ne venez pas de vous connecter, quelqu\'un d\'autre connaît votre mot de passe : changez-le.',
+  twoFactorEnableWarning: 'Si vous ne l\'avez pas demandé, ignorez cet e-mail et rien ne changera.',
+  twoFactorDisableWarning: 'Si vous ne l\'avez pas demandé, quelqu\'un est connecté à votre compte : changez votre mot de passe.',
+  twoFactorFooter: 'Ne communiquez jamais ce code. Personne de {appName} ne vous le demandera.',
 
   messageFrom: 'Message de {sender} :',
   totalSize: '{count} fichier · {size} | {count} fichiers · {size}'
@@ -308,6 +376,28 @@ const es: typeof en = {
   resetButton: 'Elegir una nueva contraseña',
   resetIgnore: 'Si no lo ha solicitado, puede ignorar este correo: su contraseña no cambia.',
 
+  downloadNoticeSubject: 'Sus archivos se han descargado',
+  downloadNoticeSubjectNamed: 'Sus archivos se han descargado: {subject}',
+  downloadNoticePreheader: 'Primera descarga el {date}',
+  downloadNoticeHeading: 'Sus archivos se han descargado',
+  downloadNoticeIntro: 'El archivo que envió el {sent} se descargó por primera vez el {date}. | Los {count} archivos que envió el {sent} se descargaron por primera vez el {date}.',
+  downloadNoticeZip: 'Se descargaron todos los archivos juntos en un ZIP.',
+  downloadNoticeFile: 'Se descargó: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Abrir transferencia',
+  downloadNoticeFooter: 'Recibe este correo porque usted envió estos archivos. Se envía una sola vez, en la primera descarga; las descargas posteriores no se notifican.',
+
+  twoFactorSignInSubject: 'Su código de inicio de sesión',
+  twoFactorChangeSubject: 'Su código de confirmación',
+  twoFactorPreheader: 'Válido durante diez minutos',
+  twoFactorSignInIntro: 'Hola {name}, este es su código para iniciar sesión en {appName}:',
+  twoFactorEnableIntro: 'Hola {name}, este código activa el inicio de sesión en dos pasos de su cuenta en {appName}:',
+  twoFactorDisableIntro: 'Hola {name}, este código desactiva el inicio de sesión en dos pasos de su cuenta en {appName}:',
+  twoFactorValidity: 'Es válido durante diez minutos y una sola vez.',
+  twoFactorSignInWarning: 'Si no acaba de iniciar sesión, otra persona conoce su contraseña: cámbiela.',
+  twoFactorEnableWarning: 'Si no lo ha solicitado, ignore este correo y no cambiará nada.',
+  twoFactorDisableWarning: 'Si no lo ha solicitado, alguien ha iniciado sesión en su cuenta: cambie su contraseña.',
+  twoFactorFooter: 'No comparta nunca este código. Nadie de {appName} se lo pedirá.',
+
   messageFrom: 'Mensaje de {sender}:',
   totalSize: '{count} archivo · {size} | {count} archivos · {size}'
 }
@@ -379,6 +469,28 @@ const it: typeof en = {
   resetButton: 'Scegli una nuova password',
   resetIgnore: 'Se non è stato lei a richiederla, può ignorare questa e-mail: la sua password resta invariata.',
 
+  downloadNoticeSubject: 'I suoi file sono stati scaricati',
+  downloadNoticeSubjectNamed: 'I suoi file sono stati scaricati: {subject}',
+  downloadNoticePreheader: 'Primo download il {date}',
+  downloadNoticeHeading: 'I suoi file sono stati scaricati',
+  downloadNoticeIntro: 'Il file che ha inviato il {sent} è stato scaricato per la prima volta il {date}. | I {count} file che ha inviato il {sent} sono stati scaricati per la prima volta il {date}.',
+  downloadNoticeZip: 'Tutti i file sono stati scaricati insieme come ZIP.',
+  downloadNoticeFile: 'Scaricato: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Apri trasferimento',
+  downloadNoticeFooter: 'Riceve questa e-mail perché ha inviato questi file. Viene inviata una sola volta, al primo download; i download successivi non vengono segnalati.',
+
+  twoFactorSignInSubject: 'Il suo codice di accesso',
+  twoFactorChangeSubject: 'Il suo codice di conferma',
+  twoFactorPreheader: 'Valido per dieci minuti',
+  twoFactorSignInIntro: 'Salve {name}, ecco il codice per accedere a {appName}:',
+  twoFactorEnableIntro: 'Salve {name}, questo codice attiva l\'accesso in due passaggi per il suo account su {appName}:',
+  twoFactorDisableIntro: 'Salve {name}, questo codice disattiva l\'accesso in due passaggi per il suo account su {appName}:',
+  twoFactorValidity: 'È valido per dieci minuti, una sola volta.',
+  twoFactorSignInWarning: 'Se non ha appena effettuato l\'accesso, qualcun altro conosce la sua password: la cambi.',
+  twoFactorEnableWarning: 'Se non l\'ha richiesto, ignori questa e-mail e non cambierà nulla.',
+  twoFactorDisableWarning: 'Se non l\'ha richiesto, qualcuno ha effettuato l\'accesso al suo account: cambi la password.',
+  twoFactorFooter: 'Non comunichi mai questo codice. Nessuno di {appName} glielo chiederà.',
+
   messageFrom: 'Messaggio da {sender}:',
   totalSize: '{count} file · {size} | {count} file · {size}'
 }
@@ -449,6 +561,28 @@ const nl: typeof en = {
   resetIntro: 'Er is een wachtwoordherstel aangevraagd voor uw {appName}-account. De link is 24 uur geldig.',
   resetButton: 'Nieuw wachtwoord kiezen',
   resetIgnore: 'Als u dit niet hebt aangevraagd, kunt u deze e-mail negeren — uw wachtwoord blijft ongewijzigd.',
+
+  downloadNoticeSubject: 'Uw bestanden zijn gedownload',
+  downloadNoticeSubjectNamed: 'Uw bestanden zijn gedownload: {subject}',
+  downloadNoticePreheader: 'Voor het eerst gedownload op {date}',
+  downloadNoticeHeading: 'Uw bestanden zijn gedownload',
+  downloadNoticeIntro: 'Het bestand dat u op {sent} hebt verstuurd, is op {date} voor het eerst gedownload. | De {count} bestanden die u op {sent} hebt verstuurd, zijn op {date} voor het eerst gedownload.',
+  downloadNoticeZip: 'Alle bestanden zijn samen als ZIP gedownload.',
+  downloadNoticeFile: 'Gedownload: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Overdracht openen',
+  downloadNoticeFooter: 'U ontvangt deze e-mail omdat u deze bestanden hebt verstuurd. Hij wordt eenmalig verstuurd, bij de eerste download; latere downloads worden niet gemeld.',
+
+  twoFactorSignInSubject: 'Uw inlogcode',
+  twoFactorChangeSubject: 'Uw bevestigingscode',
+  twoFactorPreheader: 'Tien minuten geldig',
+  twoFactorSignInIntro: 'Hallo {name}, hier is uw code om in te loggen bij {appName}:',
+  twoFactorEnableIntro: 'Hallo {name}, met deze code zet u inloggen in twee stappen aan voor uw account bij {appName}:',
+  twoFactorDisableIntro: 'Hallo {name}, met deze code zet u inloggen in twee stappen uit voor uw account bij {appName}:',
+  twoFactorValidity: 'Hij werkt tien minuten lang, één keer.',
+  twoFactorSignInWarning: 'Hebt u net niet ingelogd? Dan kent iemand anders uw wachtwoord: wijzig het.',
+  twoFactorEnableWarning: 'Hebt u dit niet aangevraagd, negeer deze e-mail dan; er verandert niets.',
+  twoFactorDisableWarning: 'Hebt u dit niet aangevraagd, dan is iemand in uw account ingelogd: wijzig uw wachtwoord.',
+  twoFactorFooter: 'Geef deze code nooit door. Niemand van {appName} zal er ooit om vragen.',
 
   messageFrom: 'Bericht van {sender}:',
   totalSize: '{count} bestand · {size} | {count} bestanden · {size}'
@@ -523,6 +657,28 @@ const pl: typeof en = {
   resetButton: 'Ustaw nowe hasło',
   resetIgnore: 'Jeśli to nie Ty, zignoruj tę wiadomość — Twoje hasło pozostaje bez zmian.',
 
+  downloadNoticeSubject: 'Twoje pliki zostały pobrane',
+  downloadNoticeSubjectNamed: 'Twoje pliki zostały pobrane: {subject}',
+  downloadNoticePreheader: 'Pierwsze pobranie: {date}',
+  downloadNoticeHeading: 'Twoje pliki zostały pobrane',
+  downloadNoticeIntro: 'Plik wysłany {sent} został po raz pierwszy pobrany {date}. | {count} pliki wysłane {sent} zostały po raz pierwszy pobrane {date}. | {count} plików wysłanych {sent} zostało po raz pierwszy pobranych {date}.',
+  downloadNoticeZip: 'Wszystkie pliki pobrano razem jako archiwum ZIP.',
+  downloadNoticeFile: 'Pobrano: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Otwórz transfer',
+  downloadNoticeFooter: 'Otrzymujesz tę wiadomość, ponieważ te pliki zostały wysłane z Twojego konta. Jest wysyłana jednorazowo, przy pierwszym pobraniu; kolejne pobrania nie są zgłaszane.',
+
+  twoFactorSignInSubject: 'Twój kod logowania',
+  twoFactorChangeSubject: 'Twój kod potwierdzenia',
+  twoFactorPreheader: 'Ważny przez dziesięć minut',
+  twoFactorSignInIntro: 'Cześć {name}, oto Twój kod do logowania w {appName}:',
+  twoFactorEnableIntro: 'Cześć {name}, ten kod włącza logowanie dwuetapowe dla Twojego konta w {appName}:',
+  twoFactorDisableIntro: 'Cześć {name}, ten kod wyłącza logowanie dwuetapowe dla Twojego konta w {appName}:',
+  twoFactorValidity: 'Działa przez dziesięć minut, jeden raz.',
+  twoFactorSignInWarning: 'Jeśli to nie Ty się logujesz, ktoś inny zna Twoje hasło: zmień je.',
+  twoFactorEnableWarning: 'Jeśli nie prosiłeś o to, zignoruj tę wiadomość – nic się nie zmieni.',
+  twoFactorDisableWarning: 'Jeśli nie prosiłeś o to, ktoś jest zalogowany na Twoim koncie: zmień hasło.',
+  twoFactorFooter: 'Nigdy nie przekazuj tego kodu. Nikt z {appName} nie poprosi Cię o niego.',
+
   messageFrom: 'Wiadomość od {sender}:',
   totalSize: '{count} plik · {size} | {count} pliki · {size} | {count} plików · {size}'
 }
@@ -593,6 +749,28 @@ const uk: typeof en = {
   resetIntro: 'Для вашого облікового запису в {appName} запитано скидання пароля. Посилання дійсне 24 години.',
   resetButton: 'Вибрати новий пароль',
   resetIgnore: 'Якщо ви цього не запитували, проігноруйте цього листа — ваш пароль залишиться без змін.',
+
+  downloadNoticeSubject: 'Ваші файли завантажили',
+  downloadNoticeSubjectNamed: 'Ваші файли завантажили: {subject}',
+  downloadNoticePreheader: 'Уперше завантажено {date}',
+  downloadNoticeHeading: 'Ваші файли завантажили',
+  downloadNoticeIntro: 'Файл, який ви надіслали {sent}, уперше завантажили {date}. | {count} файли, які ви надіслали {sent}, уперше завантажили {date}. | {count} файлів, які ви надіслали {sent}, уперше завантажили {date}.',
+  downloadNoticeZip: 'Усі файли завантажили разом як ZIP-архів.',
+  downloadNoticeFile: 'Завантажено: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Відкрити передачу',
+  downloadNoticeFooter: 'Ви отримали цього листа, тому що надіслали ці файли. Він надсилається один раз, під час першого завантаження; про наступні завантаження не повідомляється.',
+
+  twoFactorSignInSubject: 'Ваш код для входу',
+  twoFactorChangeSubject: 'Ваш код підтвердження',
+  twoFactorPreheader: 'Дійсний десять хвилин',
+  twoFactorSignInIntro: 'Вітаємо, {name}! Ось ваш код для входу в {appName}:',
+  twoFactorEnableIntro: 'Вітаємо, {name}! Цей код вмикає двофакторний вхід для вашого облікового запису в {appName}:',
+  twoFactorDisableIntro: 'Вітаємо, {name}! Цей код вимикає двофакторний вхід для вашого облікового запису в {appName}:',
+  twoFactorValidity: 'Він діє десять хвилин і лише один раз.',
+  twoFactorSignInWarning: 'Якщо ви щойно не входили, хтось інший знає ваш пароль: змініть його.',
+  twoFactorEnableWarning: 'Якщо ви цього не просили, проігноруйте лист — нічого не зміниться.',
+  twoFactorDisableWarning: 'Якщо ви цього не просили, хтось увійшов у ваш обліковий запис: змініть пароль.',
+  twoFactorFooter: 'Нікому не передавайте цей код. Ніхто з {appName} ніколи його не попросить.',
 
   messageFrom: 'Повідомлення від {sender}:',
   totalSize: '{count} файл · {size} | {count} файли · {size} | {count} файлів · {size}'
@@ -665,6 +843,28 @@ const pt: typeof en = {
   resetButton: 'Escolher uma nova palavra-passe',
   resetIgnore: 'Se não fez este pedido, pode ignorar este e-mail — a sua palavra-passe mantém-se.',
 
+  downloadNoticeSubject: 'Os seus ficheiros foram descarregados',
+  downloadNoticeSubjectNamed: 'Os seus ficheiros foram descarregados: {subject}',
+  downloadNoticePreheader: 'Descarregados pela primeira vez a {date}',
+  downloadNoticeHeading: 'Os seus ficheiros foram descarregados',
+  downloadNoticeIntro: 'O ficheiro que enviou a {sent} foi descarregado pela primeira vez a {date}. | Os {count} ficheiros que enviou a {sent} foram descarregados pela primeira vez a {date}.',
+  downloadNoticeZip: 'Todos os ficheiros foram descarregados juntos num ZIP.',
+  downloadNoticeFile: 'Descarregado: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Abrir transferência',
+  downloadNoticeFooter: 'Recebe este e-mail porque enviou estes ficheiros. É enviado uma única vez, no primeiro descarregamento; os descarregamentos seguintes não são comunicados.',
+
+  twoFactorSignInSubject: 'O seu código de início de sessão',
+  twoFactorChangeSubject: 'O seu código de confirmação',
+  twoFactorPreheader: 'Válido durante dez minutos',
+  twoFactorSignInIntro: 'Olá {name}, aqui está o seu código para iniciar sessão em {appName}:',
+  twoFactorEnableIntro: 'Olá {name}, este código ativa o início de sessão em dois passos da sua conta em {appName}:',
+  twoFactorDisableIntro: 'Olá {name}, este código desativa o início de sessão em dois passos da sua conta em {appName}:',
+  twoFactorValidity: 'É válido durante dez minutos, uma única vez.',
+  twoFactorSignInWarning: 'Se não acabou de iniciar sessão, outra pessoa conhece a sua palavra-passe: altere-a.',
+  twoFactorEnableWarning: 'Se não o pediu, ignore este e-mail e nada muda.',
+  twoFactorDisableWarning: 'Se não o pediu, alguém tem sessão iniciada na sua conta: altere a sua palavra-passe.',
+  twoFactorFooter: 'Nunca partilhe este código. Ninguém de {appName} lho vai pedir.',
+
   messageFrom: 'Mensagem de {sender}:',
   totalSize: '{count} ficheiro · {size} | {count} ficheiros · {size}'
 }
@@ -735,6 +935,28 @@ const cs: typeof en = {
   resetIntro: 'Pro váš účet v {appName} bylo vyžádáno obnovení hesla. Odkaz platí 24 hodin.',
   resetButton: 'Zvolit nové heslo',
   resetIgnore: 'Pokud jste o to nežádali, můžete tento e-mail ignorovat — vaše heslo zůstává beze změny.',
+
+  downloadNoticeSubject: 'Vaše soubory byly staženy',
+  downloadNoticeSubjectNamed: 'Vaše soubory byly staženy: {subject}',
+  downloadNoticePreheader: 'Poprvé staženo {date}',
+  downloadNoticeHeading: 'Vaše soubory byly staženy',
+  downloadNoticeIntro: 'Soubor, který jste odeslali {sent}, byl poprvé stažen {date}. | {count} soubory, které jste odeslali {sent}, byly poprvé staženy {date}. | {count} souborů, které jste odeslali {sent}, bylo poprvé staženo {date}.',
+  downloadNoticeZip: 'Všechny soubory byly staženy najednou jako ZIP.',
+  downloadNoticeFile: 'Staženo: <strong>{filename}</strong>.',
+  downloadNoticeButton: 'Otevřít přenos',
+  downloadNoticeFooter: 'Tento e-mail dostáváte, protože jste tyto soubory odeslali. Posílá se jednou, při prvním stažení; další stažení se nehlásí.',
+
+  twoFactorSignInSubject: 'Váš přihlašovací kód',
+  twoFactorChangeSubject: 'Váš potvrzovací kód',
+  twoFactorPreheader: 'Platí deset minut',
+  twoFactorSignInIntro: 'Dobrý den, {name}, zde je váš kód pro přihlášení do {appName}:',
+  twoFactorEnableIntro: 'Dobrý den, {name}, tento kód zapne dvoufázové přihlášení pro váš účet v {appName}:',
+  twoFactorDisableIntro: 'Dobrý den, {name}, tento kód vypne dvoufázové přihlášení pro váš účet v {appName}:',
+  twoFactorValidity: 'Platí deset minut a jen jednou.',
+  twoFactorSignInWarning: 'Pokud jste se právě nepřihlašovali, zná vaše heslo někdo jiný: změňte ho.',
+  twoFactorEnableWarning: 'Pokud jste o to nežádali, tento e-mail ignorujte a nic se nezmění.',
+  twoFactorDisableWarning: 'Pokud jste o to nežádali, je ve vašem účtu přihlášen někdo jiný: změňte heslo.',
+  twoFactorFooter: 'Tento kód nikomu nesdělujte. Nikdo z {appName} se vás na něj nikdy nezeptá.',
 
   messageFrom: 'Zpráva od {sender}:',
   totalSize: '{count} soubor · {size} | {count} soubory · {size} | {count} souborů · {size}'

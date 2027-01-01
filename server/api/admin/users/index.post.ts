@@ -15,6 +15,7 @@ import {
   isValidPassword,
   normalizeEmail
 } from '../../../utils/validation'
+import { twoFactorAvailable } from '../../../utils/twoFactor'
 import { logger } from '../../../utils/logger'
 
 // Create an account. This is the only way accounts come into existence — there is
@@ -35,7 +36,8 @@ export default defineEventHandler(async (event) => {
       password,
       role = 'user',
       type = 'member',
-      sendWelcome = true
+      sendWelcome = true,
+      twoFactorRequired = false
     } = body || {}
 
     const name = cleanString(body?.name, 255)
@@ -71,6 +73,14 @@ export default defineEventHandler(async (event) => {
       return { error: 'INVALID_PASSWORD' }
     }
 
+    // A code by e-mail after the password, from the first sign-in on. Members
+    // only, and only where a code can be sent.
+    const requireCode = twoFactorRequired === true && type === 'member'
+    if (requireCode && !twoFactorAvailable()) {
+      setResponseStatus(event, 400)
+      return { error: 'TWO_FACTOR_UNAVAILABLE' }
+    }
+
     const db = setupDatabase()
     const normalized = normalizeEmail(email)
 
@@ -89,8 +99,8 @@ export default defineEventHandler(async (event) => {
       await conn.beginTransaction()
 
       await conn.execute(
-        'INSERT INTO `user` (`id`, `name`, `email`, `emailVerified`, `role`, `type`, `company`) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [userId, name, normalized, 1, effectiveRole, type, company]
+        'INSERT INTO `user` (`id`, `name`, `email`, `emailVerified`, `role`, `type`, `company`, `twoFactorRequired`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [userId, name, normalized, 1, effectiveRole, type, company, requireCode ? 1 : 0]
       )
 
       if (type === 'member') {

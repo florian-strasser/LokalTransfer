@@ -1,4 +1,4 @@
-import { isUnlocked, resolveDownload } from '../../../utils/download'
+import { downloadLimitOf, isUnlocked, remainingDownloads, resolveDownload } from '../../../utils/download'
 import { downloadLimiter, enforceRateLimit } from '../../../utils/rateLimit'
 import { detectImageMime } from '../../../utils/images'
 import { resolveStoredFile } from '../../../utils/storage'
@@ -61,11 +61,15 @@ export default defineEventHandler(async (event) => {
         sentAt: transfer.sentAt,
         expiresAt: transfer.expiresAt,
         totalSize: files.reduce((sum, file) => sum + file.size, 0),
+        // Null for no limit. Per file, so the page can say how many downloads
+        // each has left and stop offering the ones that have none.
+        maxDownloads: downloadLimitOf(transfer),
         files: files.map((file, index) => ({
           id: file.id,
           filename: file.filename,
           size: file.size,
-          isImage: previewable[index]
+          isImage: previewable[index],
+          remaining: remainingDownloads(transfer, file)
         }))
       }
     }

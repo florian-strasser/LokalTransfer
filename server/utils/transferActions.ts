@@ -43,6 +43,10 @@ export interface CreateTransferDraftOptions {
   /** Whether the sender's default background goes on the transfer. On unless
       asked otherwise; only outgoing transfers from a member ever carry one. */
   useDefaultBackground?: boolean
+  /** Mail the sender when the files are first downloaded. */
+  notifyOnDownload?: boolean
+  /** How often each file may be downloaded, or null for no limit. */
+  maxDownloads?: number | null
 }
 
 /**
@@ -66,8 +70,8 @@ export async function createTransferDraft(
 
     const [result] = await conn.execute<ResultSetHeader>(
       `INSERT INTO \`transfers\`
-       (\`token\`, \`senderId\`, \`senderName\`, \`senderEmail\`, \`kind\`, \`subject\`, \`message\`, \`status\`, \`retentionDays\`, \`expiresAt\`, \`passwordHash\`, \`layout\`)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?)`,
+       (\`token\`, \`senderId\`, \`senderName\`, \`senderEmail\`, \`kind\`, \`subject\`, \`message\`, \`status\`, \`retentionDays\`, \`expiresAt\`, \`passwordHash\`, \`layout\`, \`notifyOnDownload\`, \`maxDownloads\`)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?)`,
       [
         token,
         options.user.id,
@@ -79,7 +83,9 @@ export async function createTransferDraft(
         options.retentionDays,
         expiresAt,
         options.passwordHash,
-        options.layout
+        options.layout,
+        options.notifyOnDownload ? 1 : 0,
+        options.maxDownloads ?? null
       ]
     )
     transferId = Number(result.insertId)

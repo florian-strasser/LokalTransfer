@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Tato e-mailová adresa a heslo si neodpovídají.",
       "ACCOUNT_DISABLED": "Tento účet byl deaktivován.",
       "TOO_MANY_REQUESTS": "Příliš mnoho pokusů. Počkejte prosím několik minut a zkuste to znovu.",
-      "INVALID_EMAIL": "Zadejte prosím platnou e-mailovou adresu."
+      "INVALID_EMAIL": "Zadejte prosím platnou e-mailovou adresu.",
+      "TWO_FACTOR_WRONG_CODE": "Tento kód není správný.",
+      "TWO_FACTOR_EXPIRED": "Platnost kódu vypršela nebo byl zkoušen příliš často. Začněte znovu a dostanete nový.",
+      "TWO_FACTOR_WAIT": "Před žádostí o další kód chvíli počkejte.",
+      "TWO_FACTOR_SEND_LIMIT": "Pro toto přihlášení už žádné další kódy nejsou. Začněte znovu.",
+      "TWO_FACTOR_SEND_FAILED": "Kód se nepodařilo odeslat. Zkuste to za chvíli znovu nebo se obraťte na administrátora.",
+      "TWO_FACTOR_UNAVAILABLE": "Tato instance nemůže posílat e-maily, takže nemůže poslat ani kód."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Smazat tento přenos? Soubory budou okamžitě odstraněny ze serveru a odkaz ke stažení přestane fungovat.",
     "deleted": "Přenos smazán.",
     "linkOnly": "Pouze odkaz",
-    "protected": "Heslo"
+    "protected": "Heslo",
+    "downloadLimit": "Jednorázové stažení | Max. {count} stažení | Max. {count} stažení",
+    "usedUp": "Vyčerpáno"
   },
   "compose": {
     "title": "Nový přenos",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Použijte prosím heslo o délce alespoň 4 znaků.",
       "INVALID_LAYOUT": "Zvolte prosím platné zobrazení.",
       "NOT_AN_IMAGE": "Tento soubor není obrázek, který lze použít jako pozadí.",
-      "BACKGROUND_TOO_LARGE": "Tento obrázek pozadí je příliš velký (max. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Tento obrázek pozadí je příliš velký (max. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Zvolte prosím platný limit stažení."
     },
     "deliveryEmail": "E-mailem",
     "deliveryLink": "Získat odkaz",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP nebo AVIF",
     "backgroundChoose": "Vybrat obrázek",
     "backgroundChange": "Změnit obrázek",
-    "backgroundRemove": "Odebrat pozadí"
+    "backgroundRemove": "Odebrat pozadí",
+    "downloadLimit": "Limit stažení",
+    "downloadLimitHint": "Kolikrát lze každý soubor stáhnout, samostatně nebo v ZIPu. Jakmile je každý soubor stažen tolikrát, odkaz přestane fungovat a soubory se smažou.",
+    "downloadLimitNone": "Bez limitu",
+    "downloadLimitCount": "Jednou | {count}× | {count}×",
+    "notifyOnDownload": "Upozornit mě, když se soubory stáhnou",
+    "notifyOnDownloadHint": "Jeden e-mail vám, při prvním stažení.",
+    "optionNoNotice": "Bez upozornění na stažení"
   },
   "retention": {
     "days": "{count} den | {count} dny | {count} dní",
@@ -179,6 +195,9 @@
     "password": "Heslo",
     "unlock": "Odemknout",
     "otherFiles": "Další soubory",
+    "limit": "Každý soubor lze stáhnout jednou. | Každý soubor lze stáhnout {count}×. | Každý soubor lze stáhnout {count}×.",
+    "remaining": "zbývá {count} stažení | zbývají {count} stažení | zbývá {count} stažení",
+    "usedUp": "žádná stažení nezbývají",
     "errors": {
       "INVALID_PASSWORD": "Toto heslo není správné.",
       "LOCKED": "Nejprve prosím zadejte heslo.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Použijte prosím heslo o délce alespoň 8 znaků.",
       "CANNOT_DEMOTE_SELF": "Nemůžete si odebrat vlastní práva správce.",
       "CANNOT_BAN_SELF": "Nemůžete deaktivovat vlastní účet.",
-      "CANNOT_DELETE_SELF": "Nemůžete smazat vlastní účet."
+      "CANNOT_DELETE_SELF": "Nemůžete smazat vlastní účet.",
+      "TWO_FACTOR_UNAVAILABLE": "Dvoufázové přihlášení potřebuje poštovní server a tato instance žádný nemá.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Heslem se přihlašují jen členové týmu; hosté dostávají odkaz e-mailem."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Dejte klíči prosím název.",
       "INVALID_EXPIRY": "Zvolte prosím platné vypršení.",
       "TOO_MANY_KEYS": "Už máte maximální počet klíčů. Nejprve jeden zneplatněte."
+    }
+  },
+  "twoFactor": {
+    "title": "Dvoufázové přihlášení",
+    "intro": "Při každém přihlášení heslem přijde na {email} kód, který zadáte také. Kdo zná vaše heslo, se bez vaší e-mailové schránky stejně nedostane dovnitř.",
+    "stateOn": "Zapnuto: každé přihlášení vyžaduje kód z vašeho e-mailu.",
+    "stateOff": "Vypnuto: k přihlášení stačí heslo.",
+    "requiredInstance": "Zapnuto pro všechny členy týmu této instance.",
+    "requiredAdmin": "Zapnuto: administrátor ho pro váš účet vyžaduje.",
+    "switchOn": "Zapnout",
+    "switchOff": "Vypnout",
+    "confirmOn": "Kód je na cestě na {email}. Zadejte ho a dvoufázové přihlášení se zapne.",
+    "confirmOff": "Kód je na cestě na {email}. Zadejte ho a dvoufázové přihlášení se vypne.",
+    "confirm": "Potvrdit",
+    "switchedOn": "Dvoufázové přihlášení je zapnuté",
+    "switchedOff": "Dvoufázové přihlášení je vypnuté",
+    "unavailable": "Tato instance neposílá e-maily, takže kód nemá kam jít. Administrátor může nastavit poštovní server.",
+    "sso": "Přihlašujete se přes jednotné přihlášení, takže o druhém kroku rozhoduje váš poskytovatel identity.",
+    "sent": "Kód je na cestě na {email}. Zadejte ho a dokončete přihlášení.",
+    "code": "Kód",
+    "resend": "Poslat nový kód",
+    "resent": "Nový kód je na cestě",
+    "require": "Vyžadovat dvoufázové přihlášení",
+    "requireHint": "Od příštího přihlášení bude účet kromě hesla potřebovat kód zaslaný na jeho e-mailovou adresu.",
+    "requireInstance": "Tato instance ho vyžaduje od všech členů týmu.",
+    "requireOwn": "Majitel účtu ho také sám zapnul.",
+    "requireUnavailable": "Vyžaduje poštovní server a tato instance žádný nemá."
+  },
+  "sso": {
+    "or": "nebo",
+    "errors": {
+      "provider_unreachable": "Poskytovatel identity není dostupný. Zkuste to znovu nebo se obraťte na administrátora.",
+      "provider_error": "Váš poskytovatel identity přihlášení odmítl.",
+      "no_code": "Přihlášení nebylo dokončeno. Zkuste to znovu.",
+      "state_mismatch": "Platnost tohoto přihlášení vypršela. Zkuste to znovu.",
+      "no_token": "Poskytovatel identity nevrátil žádný token.",
+      "id_token_unreadable": "Odpověď poskytovatele identity nelze přečíst.",
+      "issuer_mismatch": "Odpověď přišla od neočekávaného poskytovatele identity.",
+      "audience_mismatch": "Odpověď nebyla vydána pro tuto instanci.",
+      "id_token_expired": "Přihlášení trvalo příliš dlouho. Zkuste to znovu.",
+      "nonce_mismatch": "Toto přihlášení se nepodařilo ověřit. Zkuste to znovu.",
+      "no_email": "Váš poskytovatel identity neposkytl e-mailovou adresu.",
+      "domain_not_allowed": "Vaše e-mailová doména není na této instanci povolena.",
+      "no_account": "Zde zatím nemáte účet. Požádejte administrátora, aby vám ho založil.",
+      "account_disabled": "Tento účet byl deaktivován.",
+      "session_failed": "Relaci se nepodařilo vytvořit. Zkuste to znovu.",
+      "exchange_failed": "Přihlášení se nepodařilo dokončit. Zkuste to znovu.",
+      "no_assertion": "Poskytovatel identity neposlal žádné tvrzení. Zkuste to znovu.",
+      "assertion_invalid": "Přihlášení se nepodařilo ověřit. Zkuste to znovu nebo se obraťte na administrátora.",
+      "assertion_replayed": "Toto přihlášení už bylo použito. Zkuste to znovu.",
+      "idp_initiated_disabled": "Tato instance nepřijímá přihlášení zahájená u vašeho poskytovatele identity. Přihlaste se prosím zde."
     }
   }
 }

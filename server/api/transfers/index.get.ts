@@ -20,6 +20,10 @@ export default defineEventHandler(async (event) => {
          t.id, t.token, t.subject, t.status, t.kind, t.retentionDays, t.expiresAt,
          t.downloadCount, t.lastDownloadAt, t.createdAt, t.sentAt, t.layout,
          (t.passwordHash IS NOT NULL) AS hasPassword,
+         t.maxDownloads, (t.notifyOnDownload = 1) AS notifyOnDownload,
+         (t.maxDownloads IS NOT NULL AND NOT EXISTS (
+           SELECT 1 FROM transfer_files f WHERE f.transfer = t.id AND f.downloadCount < t.maxDownloads
+         )) AS usedUp,
          (SELECT COUNT(*) FROM transfer_files f WHERE f.transfer = t.id) AS fileCount,
          (SELECT COALESCE(SUM(f.size), 0) FROM transfer_files f WHERE f.transfer = t.id) AS totalSize,
          (SELECT GROUP_CONCAT(r.email SEPARATOR ', ') FROM transfer_recipients r WHERE r.transfer = t.id) AS recipients
@@ -47,6 +51,13 @@ export default defineEventHandler(async (event) => {
     const shape = (row: RowDataPacket) => ({
       ...row,
       hasPassword: !!row.hasPassword,
+      ...(row.maxDownloads === undefined
+        ? {}
+        : {
+            maxDownloads: row.maxDownloads === null ? null : Number(row.maxDownloads),
+            notifyOnDownload: !!row.notifyOnDownload,
+            usedUp: !!row.usedUp
+          }),
       fileCount: Number(row.fileCount),
       totalSize: Number(row.totalSize),
       downloadCount: row.downloadCount === undefined ? undefined : Number(row.downloadCount)

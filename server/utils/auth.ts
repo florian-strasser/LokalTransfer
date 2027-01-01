@@ -23,6 +23,19 @@ export interface SessionUser {
 }
 
 /**
+ * Whether cookies set on this response should be marked `Secure`.
+ *
+ * It can't just key off NODE_ENV: in the usual deployment this runs behind a
+ * TLS-terminating proxy, so the app itself speaks plain HTTP and only the
+ * forwarded header reveals the real scheme.
+ */
+export function secureCookiesFor(event: H3Event): boolean {
+  return process.env.NODE_ENV === 'production'
+    || process.env.SSL === 'true'
+    || getRequestHeader(event, 'x-forwarded-proto') === 'https'
+}
+
+/**
  * Issue a session and set its cookie.
  *
  * Guest sessions are deliberately much shorter than member ones: a magic link is
@@ -64,17 +77,9 @@ export async function createSession(event: H3Event, userId: string, type: UserTy
       ]
     )
 
-    // `secure` can't just key off NODE_ENV: in the usual deployment this runs
-    // behind a TLS-terminating proxy, so the app itself speaks plain HTTP and
-    // only the forwarded header reveals the real scheme.
-    const isSecureContext
-      = process.env.NODE_ENV === 'production'
-        || process.env.SSL === 'true'
-        || getRequestHeader(event, 'x-forwarded-proto') === 'https'
-
     setCookie(event, SESSION_COOKIE, sessionToken, {
       httpOnly: true,
-      secure: isSecureContext,
+      secure: secureCookiesFor(event),
       sameSite: 'lax',
       maxAge: maxAgeSeconds,
       path: '/'

@@ -9,7 +9,8 @@ import {
   isValidLayout,
   isValidRetention,
   isValidTransferPassword,
-  normalizeEmail
+  normalizeEmail,
+  parseDownloadLimit
 } from '../../utils/validation'
 import { logger } from '../../utils/logger'
 
@@ -71,6 +72,19 @@ export default defineEventHandler(async (event) => {
       }
       passwordHash = await bcrypt.hash(rawPassword, 10)
     }
+
+    // A limit on downloads, and a mail to the sender at the first one. Guests set
+    // neither: their files go to a team member, who should not run out of
+    // downloads, and the guest is always told when their files were picked up —
+    // the receipt WeTransfer's file requests are valued for.
+    const limit = parseDownloadLimit(isGuest ? null : body?.maxDownloads)
+    if (!limit.ok) {
+      setResponseStatus(event, 400)
+      return { error: 'INVALID_DOWNLOAD_LIMIT' }
+    }
+    // On unless asked otherwise, as in the web interface — so an API client that
+    // knows nothing about it gets what the composer would have given.
+    const notifyOnDownload = isGuest ? true : body?.notifyOnDownload !== false
 
     const db = setupDatabase()
 
@@ -150,7 +164,9 @@ export default defineEventHandler(async (event) => {
       // The member's default background goes on unless this is explicitly
       // `false` — so an API client that knows nothing about it gets the same
       // page as the web interface.
-      useDefaultBackground: body?.useDefaultBackground !== false
+      useDefaultBackground: body?.useDefaultBackground !== false,
+      notifyOnDownload,
+      maxDownloads: limit.value
     })
 
     return {
@@ -166,6 +182,8 @@ export default defineEventHandler(async (event) => {
         // The password itself is never echoed back — only whether one is set.
         hasPassword: passwordHash !== null,
         hasBackground,
+        notifyOnDownload,
+        maxDownloads: limit.value,
         recipients: recipients.map(r => ({ email: r.email, name: r.name }))
       }
     }

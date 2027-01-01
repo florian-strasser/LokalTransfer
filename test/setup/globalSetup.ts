@@ -12,6 +12,9 @@ export async function setup() {
     host: testRuntimeConfig.mysqlHost,
     user: testRuntimeConfig.mysqlUser,
     password: testRuntimeConfig.mysqlPassword,
+    // As the app connects: a MySQL that has just started — a CI container's —
+    // asks for it.
+    allowPublicKeyRetrieval: true,
     multipleStatements: false
   })
 

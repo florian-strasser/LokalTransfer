@@ -251,6 +251,10 @@ async function savePassword() {
         </form>
       </ContentBox>
 
+      <!-- Members only: a guest signs in with a one-time link that already goes
+           to their mailbox, so there is no password to put a second step behind. -->
+      <TwoFactorSettings v-if="isMember" />
+
       <!-- API keys live on the account page rather than a separate screen: they
            are a property of the signed-in person, not an admin setting. -->
       <ApiKeyManager />

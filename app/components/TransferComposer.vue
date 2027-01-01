@@ -128,6 +128,18 @@ const retentionOptions = computed(() =>
 
 const retentionDays = ref(settings.value.defaultRetentionDays)
 
+// Mirrors DOWNLOAD_LIMIT_OPTIONS on the server; 0 is no limit. Per file, so
+// "once" means every file once, alone or in the zip.
+const downloadLimitOptions = computed(() =>
+  [0, 1, 2, 3, 5, 10, 25].map(count => ({
+    label: count === 0 ? t('compose.downloadLimitNone') : t('compose.downloadLimitCount', { count }, count),
+    value: count
+  })))
+
+const maxDownloads = ref(0)
+// On by default: knowing the files arrived is most of what a sender wants back.
+const notifyOnDownload = ref(true)
+
 const layoutOptions = computed(() => [
   { label: t('compose.layoutList'), value: 'list' as const },
   { label: t('compose.layoutGallery'), value: 'gallery' as const }
@@ -140,6 +152,8 @@ const optionsSummary = computed(() => {
   if (password.value) parts.push(t('compose.optionPassword'))
   if (layout.value === 'gallery') parts.push(t('compose.layoutGallery'))
   if (background.value || defaultBackground.value) parts.push(t('compose.optionBackground'))
+  if (maxDownloads.value) parts.push(t('compose.downloadLimitCount', { count: maxDownloads.value }, maxDownloads.value))
+  if (!notifyOnDownload.value) parts.push(t('compose.optionNoNotice'))
   return parts.join(' · ')
 })
 
@@ -184,7 +198,9 @@ async function submit() {
           password: password.value || null,
           layout: layout.value,
           background: background.value,
-          useDefaultBackground: useDefaultBackground.value
+          useDefaultBackground: useDefaultBackground.value,
+          maxDownloads: maxDownloads.value,
+          notifyOnDownload: notifyOnDownload.value
         })
   })
 }
@@ -199,6 +215,8 @@ function startAnother() {
   layout.value = 'list'
   background.value = null
   useDefaultBackground.value = true
+  maxDownloads.value = 0
+  notifyOnDownload.value = true
   showOptions.value = false
 }
 
@@ -527,6 +545,32 @@ const progressLabel = computed(() => {
             @remove="useDefaultBackground = false"
           />
         </FormField>
+
+        <FormField
+          :label="t('compose.downloadLimit')"
+          :description="t('compose.downloadLimitHint')"
+        >
+          <select
+            v-model="maxDownloads"
+            :disabled="upload.isBusy.value"
+            class="form-control"
+          >
+            <option
+              v-for="option in downloadLimitOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+        </FormField>
+
+        <InputCheckbox
+          v-model="notifyOnDownload"
+          :label="t('compose.notifyOnDownload')"
+          :description="t('compose.notifyOnDownloadHint')"
+          :disabled="upload.isBusy.value"
+        />
       </div>
 
       <AppAlert

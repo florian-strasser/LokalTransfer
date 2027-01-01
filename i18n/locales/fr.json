@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Cette adresse e-mail et ce mot de passe ne correspondent pas.",
       "ACCOUNT_DISABLED": "Ce compte a été désactivé.",
       "TOO_MANY_REQUESTS": "Trop de tentatives. Veuillez patienter quelques minutes et réessayer.",
-      "INVALID_EMAIL": "Veuillez saisir une adresse e-mail valide."
+      "INVALID_EMAIL": "Veuillez saisir une adresse e-mail valide.",
+      "TWO_FACTOR_WRONG_CODE": "Ce code n'est pas le bon.",
+      "TWO_FACTOR_EXPIRED": "Le code a expiré ou a été essayé trop souvent. Recommencez pour en recevoir un nouveau.",
+      "TWO_FACTOR_WAIT": "Veuillez patienter quelques secondes avant de demander un autre code.",
+      "TWO_FACTOR_SEND_LIMIT": "Plus aucun code pour cette connexion. Veuillez recommencer.",
+      "TWO_FACTOR_SEND_FAILED": "Le code n'a pas pu être envoyé. Réessayez dans un instant ou contactez votre administrateur.",
+      "TWO_FACTOR_UNAVAILABLE": "Cette instance ne peut pas envoyer d'e-mails, donc pas de code."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Supprimer ce transfert ? Les fichiers seront immédiatement retirés du serveur et le lien de téléchargement cessera de fonctionner.",
     "deleted": "Transfert supprimé.",
     "linkOnly": "Lien uniquement",
-    "protected": "Mot de passe"
+    "protected": "Mot de passe",
+    "downloadLimit": "Téléchargement unique | {count} téléchargements max.",
+    "usedUp": "Épuisé"
   },
   "compose": {
     "title": "Nouveau transfert",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Veuillez utiliser un mot de passe d'au moins 4 caractères.",
       "INVALID_LAYOUT": "Veuillez choisir une présentation valide.",
       "NOT_AN_IMAGE": "Ce fichier n'est pas une image utilisable comme arrière-plan.",
-      "BACKGROUND_TOO_LARGE": "Cette image d'arrière-plan est trop volumineuse (10 Mo max)."
+      "BACKGROUND_TOO_LARGE": "Cette image d'arrière-plan est trop volumineuse (10 Mo max).",
+      "INVALID_DOWNLOAD_LIMIT": "Veuillez choisir une limite de téléchargements valide."
     },
     "deliveryEmail": "Par e-mail",
     "deliveryLink": "Obtenir un lien",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP ou AVIF",
     "backgroundChoose": "Choisir une image",
     "backgroundChange": "Changer d'image",
-    "backgroundRemove": "Retirer l'arrière-plan"
+    "backgroundRemove": "Retirer l'arrière-plan",
+    "downloadLimit": "Limite de téléchargements",
+    "downloadLimitHint": "Combien de fois chaque fichier peut être téléchargé, seul ou dans le ZIP. Quand tous l'ont été, le lien cesse de fonctionner et les fichiers sont supprimés.",
+    "downloadLimitNone": "Aucune limite",
+    "downloadLimitCount": "Une fois | {count} fois",
+    "notifyOnDownload": "Me prévenir quand les fichiers sont téléchargés",
+    "notifyOnDownloadHint": "Un seul e-mail, au premier téléchargement.",
+    "optionNoNotice": "Sans avis de téléchargement"
   },
   "retention": {
     "days": "{count} jour | {count} jours",
@@ -179,6 +195,9 @@
     "password": "Mot de passe",
     "unlock": "Déverrouiller",
     "otherFiles": "Autres fichiers",
+    "limit": "Chaque fichier peut être téléchargé une fois. | Chaque fichier peut être téléchargé {count} fois.",
+    "remaining": "encore {count} téléchargement | encore {count} téléchargements",
+    "usedUp": "plus aucun téléchargement",
     "errors": {
       "INVALID_PASSWORD": "Ce mot de passe n'est pas correct.",
       "LOCKED": "Veuillez d'abord saisir le mot de passe.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Veuillez utiliser un mot de passe d'au moins 8 caractères.",
       "CANNOT_DEMOTE_SELF": "Vous ne pouvez pas retirer vos propres droits d'administrateur.",
       "CANNOT_BAN_SELF": "Vous ne pouvez pas désactiver votre propre compte.",
-      "CANNOT_DELETE_SELF": "Vous ne pouvez pas supprimer votre propre compte."
+      "CANNOT_DELETE_SELF": "Vous ne pouvez pas supprimer votre propre compte.",
+      "TWO_FACTOR_UNAVAILABLE": "La connexion à deux facteurs nécessite un serveur de messagerie, et cette instance n'en a aucun.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Seuls les membres de l'équipe se connectent avec un mot de passe ; les invités reçoivent déjà leur lien par e-mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Veuillez donner un nom à la clé.",
       "INVALID_EXPIRY": "Veuillez choisir une expiration valide.",
       "TOO_MANY_KEYS": "Vous avez déjà le nombre maximal de clés. Révoquez-en une d'abord."
+    }
+  },
+  "twoFactor": {
+    "title": "Connexion à deux facteurs",
+    "intro": "À chaque connexion avec votre mot de passe, un code est envoyé à {email}, que vous saisissez aussi. Quelqu'un qui connaît votre mot de passe ne peut donc pas entrer sans votre boîte mail.",
+    "stateOn": "Activée : chaque connexion demande un code reçu par e-mail.",
+    "stateOff": "Désactivée : votre mot de passe suffit pour vous connecter.",
+    "requiredInstance": "Activée pour tous les membres de l'équipe de cette instance.",
+    "requiredAdmin": "Activée : un administrateur l'exige pour votre compte.",
+    "switchOn": "Activer",
+    "switchOff": "Désactiver",
+    "confirmOn": "Un code est en route vers {email}. Saisissez-le pour activer la connexion à deux facteurs.",
+    "confirmOff": "Un code est en route vers {email}. Saisissez-le pour désactiver la connexion à deux facteurs.",
+    "confirm": "Confirmer",
+    "switchedOn": "La connexion à deux facteurs est activée",
+    "switchedOff": "La connexion à deux facteurs est désactivée",
+    "unavailable": "Cette instance n'envoie pas d'e-mails, aucun code ne peut donc être envoyé. Un administrateur peut configurer un serveur de messagerie.",
+    "sso": "Vous vous connectez via l'authentification unique : c'est votre fournisseur d'identité qui décide d'une deuxième étape.",
+    "sent": "Un code est en route vers {email}. Saisissez-le pour terminer la connexion.",
+    "code": "Code",
+    "resend": "Envoyer un nouveau code",
+    "resent": "Un nouveau code est en route",
+    "require": "Exiger la connexion à deux facteurs",
+    "requireHint": "Dès la prochaine connexion, le compte aura besoin, en plus du mot de passe, d'un code envoyé à son adresse e-mail.",
+    "requireInstance": "Cette instance l'exige de tous les membres de l'équipe.",
+    "requireOwn": "Son titulaire l'a également activée.",
+    "requireUnavailable": "Il faut un serveur de messagerie, et cette instance n'en a aucun."
+  },
+  "sso": {
+    "or": "ou",
+    "errors": {
+      "provider_unreachable": "Le fournisseur d'identité est injoignable. Veuillez réessayer ou contacter votre administrateur.",
+      "provider_error": "Votre fournisseur d'identité a refusé la connexion.",
+      "no_code": "La connexion n'a pas abouti. Veuillez réessayer.",
+      "state_mismatch": "Cette connexion a expiré. Veuillez réessayer.",
+      "no_token": "Le fournisseur d'identité n'a renvoyé aucun jeton.",
+      "id_token_unreadable": "La réponse du fournisseur d'identité n'a pas pu être lue.",
+      "issuer_mismatch": "La réponse provient d'un fournisseur d'identité inattendu.",
+      "audience_mismatch": "La réponse n'a pas été émise pour cette instance.",
+      "id_token_expired": "La connexion a pris trop de temps. Veuillez réessayer.",
+      "nonce_mismatch": "Cette connexion n'a pas pu être vérifiée. Veuillez réessayer.",
+      "no_email": "Votre fournisseur d'identité n'a pas fourni d'adresse e-mail.",
+      "domain_not_allowed": "Votre domaine de messagerie n'est pas autorisé sur cette instance.",
+      "no_account": "Vous n'avez pas encore de compte ici. Demandez à un administrateur d'en créer un.",
+      "account_disabled": "Ce compte a été désactivé.",
+      "session_failed": "La session n'a pas pu être créée. Veuillez réessayer.",
+      "exchange_failed": "La connexion n'a pas pu être finalisée. Veuillez réessayer.",
+      "no_assertion": "Le fournisseur d'identité n'a envoyé aucune assertion. Veuillez réessayer.",
+      "assertion_invalid": "La connexion n'a pas pu être vérifiée. Veuillez réessayer ou contacter votre administrateur.",
+      "assertion_replayed": "Cette connexion a déjà été utilisée. Veuillez réessayer.",
+      "idp_initiated_disabled": "Cette instance n'accepte pas les connexions lancées depuis votre fournisseur d'identité. Veuillez vous connecter ici."
     }
   }
 }

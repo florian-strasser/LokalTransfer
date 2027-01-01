@@ -22,14 +22,14 @@ import { logger } from '../utils/logger'
 export default defineTask({
   meta: {
     name: 'cleanup',
-    description: 'Delete expired transfers, abandoned drafts and stale tokens'
+    description: 'Delete expired and used-up transfers, abandoned drafts and stale tokens'
   },
 
   async run() {
     const db = setupDatabase()
     const config = useRuntimeConfig()
 
-    const summary = { expired: 0, warned: 0, drafts: 0, sessions: 0, tokens: 0, orphans: 0 }
+    const summary = { expired: 0, usedUp: 0, warned: 0, drafts: 0, sessions: 0, tokens: 0, orphans: 0 }
 
     try {
       // --- Expired transfers -------------------------------------------------
@@ -41,6 +41,29 @@ export default defineTask({
       if (expired.length > 0) {
         await deleteTransfers(db, expired.map((row: RowDataPacket) => Number(row.id)))
         summary.expired = expired.length
+      }
+
+      // --- Used-up transfers ------------------------------------------------
+      // A transfer with a download limit whose every file has been downloaded as
+      // often as allowed. Its link already answers like an expired one, so the
+      // files are only taking space — and "once" ought to mean the server lets
+      // go of them, too. A day after the last download, though, not at once: a
+      // zip is read file by file, and a large one still streaming must not have
+      // its later files deleted from under it.
+      const [usedUp] = await db.execute<RowDataPacket[]>(
+        `SELECT t.id FROM \`transfers\` t
+         WHERE t.\`status\` = 'sent'
+           AND t.\`maxDownloads\` IS NOT NULL
+           AND t.\`lastDownloadAt\` < DATE_SUB(NOW(), INTERVAL 1 DAY)
+           AND EXISTS (SELECT 1 FROM \`transfer_files\` f WHERE f.\`transfer\` = t.\`id\`)
+           AND NOT EXISTS (
+             SELECT 1 FROM \`transfer_files\` f
+             WHERE f.\`transfer\` = t.\`id\` AND f.\`downloadCount\` < t.\`maxDownloads\`
+           )`
+      )
+      if (usedUp.length > 0) {
+        await deleteTransfers(db, usedUp.map((row: RowDataPacket) => Number(row.id)))
+        summary.usedUp = usedUp.length
       }
 
       // --- Expiry warnings ---------------------------------------------------
@@ -73,7 +96,12 @@ export default defineTask({
       const [tokens] = await db.execute<ResultSetHeader>(
         'DELETE FROM `verification` WHERE `expiresAt` <= NOW()'
       )
-      summary.tokens = tokens.affectedRows || 0
+      // Two-factor codes nobody typed in. Each is refused past its ten minutes
+      // anyway; this keeps the table to the ones still waiting.
+      const [codes] = await db.execute<ResultSetHeader>(
+        'DELETE FROM `two_factor_codes` WHERE `expiresAt` <= NOW()'
+      )
+      summary.tokens = (tokens.affectedRows || 0) + (codes.affectedRows || 0)
 
       // --- Orphaned directories ----------------------------------------------
       summary.orphans = await removeOrphanedDirectories(db)
@@ -121,7 +149,14 @@ async function sendExpiryWarnings(db: Pool, warningHours: number): Promise<numbe
        AND \`expiryWarningSentAt\` IS NULL
        AND \`expiresAt\` > NOW()
        AND \`expiresAt\` <= DATE_ADD(NOW(), INTERVAL ? HOUR)
-       AND \`expiresAt\` > DATE_ADD(\`sentAt\`, INTERVAL ? HOUR)`,
+       AND \`expiresAt\` > DATE_ADD(\`sentAt\`, INTERVAL ? HOUR)
+       AND NOT (
+         \`maxDownloads\` IS NOT NULL
+         AND NOT EXISTS (
+           SELECT 1 FROM \`transfer_files\` f
+           WHERE f.\`transfer\` = \`transfers\`.\`id\` AND f.\`downloadCount\` < \`transfers\`.\`maxDownloads\`
+         )
+       )`,
     [warningHours, warningHours]
   )
 

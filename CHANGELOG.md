@@ -1,5 +1,71 @@
 # Changelog
 
+## v0.5.0
+
+### New features
+
+- **An e-mail when your files have been downloaded.** At the first download the
+  sender gets one mail saying when, and whether it was the zip or which file.
+  On by default, and switched off per transfer under the share options; later
+  downloads are not mailed, the dashboard counts them. A guest is always told
+  when the team member they sent files to fetches them. Your own downloads,
+  signed in as the sender, send nothing.
+- **Download limits.** Each file of a transfer can be downloaded once, or a
+  handful of times, alone or inside the zip. The download page says how many
+  downloads each file has left; when every file has used them, the link stops
+  working, and a day later the transfer is deleted from the server. Your own
+  downloads don't count. The REST API and the MCP server take `maxDownloads`
+  and `notifyOnDownload` as well.
+- **Two-factor sign-in, by e-mail.** After the password, a six-digit code goes
+  to the member's address and has to be typed in too. A member switches it on
+  under **Account**, an administrator can require it of one account under
+  **Users**, and `NUXT_REQUIRE_TWO_FACTOR=true` requires it of every team
+  member. A code works for ten minutes, once, five tries, and only in the
+  browser the password was typed in; wrong codes count against the sign-in rate
+  limit. Codes are kept as hashes. Guests, whose sign-in link already goes to
+  their mailbox, single sign-on and API keys are not asked for one. As in
+  LokalBoards.
+- **Single sign-on** through your own identity provider: OpenID Connect (Entra
+  ID, Google Workspace, Okta, Keycloak, Authentik, Auth0 …) and SAML 2.0, one
+  provider or several, with a button each on the sign-in page and the right one
+  offered first by the address being typed. A team member's account is made on
+  first sign-in (`NUXT_SSO_PROVISION=existing` keeps that to people already
+  added), an existing account with the same address is joined, a deactivated
+  one stays out, and an administrator role can come from a directory group.
+  Taken over from LokalBoards, with one fix that LokalBoards still needs: a SAML
+  attribute named by a URL or an OID — Microsoft's
+  `…/claims/emailaddress`, `urn:oid:0.9.2342.19200300.100.1.3` — was never
+  found, because its dots were read as a path.
+
+### Security
+
+- **Vue I18n 11.4.29**, for two advisories on how it cleans HTML in
+  translations and their parameters. Both are about options LokalTransfer does
+  not set, and it renders no translation as HTML.
+- **The MySQL driver, `mysql2`, is at 3.27.0.** Before 3.24.7 it quoted values
+  wrongly for a MySQL server running with `NO_BACKSLASH_ESCAPES` in its
+  `sql_mode`, so text somebody typed could become part of a query. LokalTransfer
+  was not open to it: it sends values apart from the query, as prepared
+  statements. The newer driver refuses to log in without TLS to a MySQL that has
+  just started, which the Docker image's built-in database always has.
+  LokalTransfer allows it, as before; a database reached over a network others
+  could tamper with needs `NUXT_MYSQL_SSL=true`.
+- **`minimatch` 11.0.31**, inside the zip builder, which is never handed a
+  pattern.
+- **Vite 8.3.8**, for a remote code execution on a development server reachable
+  from the network, and fixed releases of `node-forge`, `tar`, `ws`, `hono`,
+  `glob` (15), `semver` and, for the documentation site, `parse5` (8). They take
+  part in building LokalTransfer and are not in what you run.
+
+### Documentation
+
+- **A changelog page** on lokaltransfer.com, in the menu and the footer, where
+  the link to Docker Hub was. It renders this file, so the two cannot disagree.
+- **Pages about single sign-on and two-factor sign-in.** The pages after Users
+  moved two places down the menu; their addresses are the same. The page about
+  passwords, galleries and backgrounds is called *Share options* now and
+  describes download limits and the download notice too.
+
 ## v0.4.3
 
 ### Security
@@ -105,7 +171,7 @@ Findings from an external audit, all fixed.
 
 ## v0.4.0
 
-### Added
+### New features
 
 - **Resumable uploads.** Files now go up in 16 MB pieces, and the server keeps
   every byte that reaches it. When the connection drops, the file's row says so
@@ -137,7 +203,7 @@ Findings from an external audit, all fixed.
   scripts that upload whole files in one request still need it as large as the
   file.
 
-### Fixed
+### Fixes
 
 - **Uploads that take longer than five minutes no longer break off.** Node
   allows five minutes for a whole request, and nothing had lifted that for
@@ -227,7 +293,7 @@ Findings from an external audit, all fixed.
   another sweeps a curtain in the brand red across the screen, and the new page
   is put in place behind it.
 
-### Fixed
+### Fixes
 
 - **A guest who reloaded the upload page found nobody to send to.** The list of
   team members was fetched without the guest's session while the page was
@@ -236,7 +302,7 @@ Findings from an external audit, all fixed.
 
 ## v0.2.2
 
-### Added
+### New features
 
 - **A default background per member.** Set once under *Account*, it goes behind
   the download page of every transfer the member sends — from the web
@@ -265,7 +331,7 @@ Findings from an external audit, all fixed.
   they are shown, the product screenshot loads lazily, and the colour tile no
   longer runs an animation the browser cannot hand to the compositor.
 
-### Fixed
+### Fixes
 
 - **The download-page screenshot shows the card on the left**, where the app
   has put it since v0.2.0 — on the documentation site, in the README and in the
@@ -273,7 +339,7 @@ Findings from an external audit, all fixed.
 
 ## v0.2.0
 
-### Added
+### New features
 
 - **A documentation and marketing site at lokaltransfer.com**, a statically
   generated Nuxt project under `docs/`: a landing page, a thirteen-part guide
@@ -336,7 +402,7 @@ Findings from an external audit, all fixed.
   unbounded `parseBody()` nesting), and vitest with `@vitest/mocker` 4.1.11 (a
   path traversal through redirect mocks, development only).
 
-### Fixed
+### Fixes
 
 - **The upload's overall progress is a ring.** While a transfer runs, the figure
   worth looking at is the whole operation, not any one file — so it gets the room:

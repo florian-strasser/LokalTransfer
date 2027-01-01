@@ -54,7 +54,16 @@ const db = createPool({
   // Uploads can add many rows in quick succession while a transfer is being
   // assembled; a slightly larger pool keeps that from serialising.
   connectionLimit: 15,
-  ...(mysqlSsl ? { ssl: { rejectUnauthorized: mysqlSslRejectUnauthorized } } : {})
+  // Without TLS, a MySQL 8 that has just started wants the password encrypted
+  // with its RSA key, and mysql2 fetches that key only when told it may (since
+  // 3.26.0). Left out, no login works until something else has logged in as the
+  // same user — not to the Docker image's built-in database, which starts
+  // together with the app, nor to any other after a restart. The key cannot be
+  // verified, so a database reached over a network others can tamper with needs
+  // NUXT_MYSQL_SSL=true. As in LokalBoards.
+  ...(mysqlSsl
+    ? { ssl: { rejectUnauthorized: mysqlSslRejectUnauthorized } }
+    : { allowPublicKeyRetrieval: true })
 })
 
 // Pin every pooled connection to UTC as well. The driver reads timestamps as UTC
@@ -364,6 +373,96 @@ const migrations: Migration[] = [
         \`createdAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (\`id\`),
         KEY \`transfer_uploads_transfer\` (\`transfer\`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;`)
+    }
+  },
+
+  {
+    // A mail to the sender on the first download, and a limit on downloads.
+    //
+    // `notifyOnDownload` is off on every transfer there is when this runs, so
+    // nobody gets a mail about a transfer sent before it existed.
+    // `downloadNotifiedAt` is written in the same statement that decides to send
+    // the mail, which is what makes it go out once however many downloads start
+    // at the same moment.
+    //
+    // `maxDownloads` NULL means no limit. The limit is per file, counted in
+    // `transfer_files.downloadCount`: each file may be fetched that many times,
+    // alone or inside the zip, so "once" means every file once rather than one
+    // click on whichever file came first.
+    // Added conditionally, for the same reason as 0002.
+    id: '0007_download_notice_and_limit',
+    up: async (db) => {
+      const transferColumns: [string, string][] = [
+        ['notifyOnDownload', 'tinyint(1) NOT NULL DEFAULT 0'],
+        ['downloadNotifiedAt', 'timestamp NULL DEFAULT NULL'],
+        ['maxDownloads', 'int DEFAULT NULL']
+      ]
+      for (const [name, definition] of transferColumns) {
+        if (await columnExists(db, 'transfers', name)) continue
+        await db.execute(`ALTER TABLE \`transfers\` ADD COLUMN \`${name}\` ${definition}`)
+      }
+      if (!(await columnExists(db, 'transfer_files', 'downloadCount'))) {
+        await db.execute(
+          'ALTER TABLE `transfer_files` ADD COLUMN `downloadCount` int NOT NULL DEFAULT 0'
+        )
+      }
+    }
+  },
+
+  {
+    // Signing in with a code sent by e-mail as well as the password (see
+    // server/utils/twoFactor.ts), as in LokalBoards. An account asks for one when
+    // its owner has switched it on (`twoFactor`), when an administrator requires
+    // it of that account (`twoFactorRequired`), or when the instance requires it
+    // of every member (NUXT_REQUIRE_TWO_FACTOR, which is not stored). Both are
+    // off on every account there is when this runs, so nobody's next sign-in
+    // changes.
+    //
+    // A code waiting to be typed is a row of `two_factor_codes`: for a sign-in
+    // under way, keyed by the hash of the token in that browser's cookie; for
+    // switching it on or off in the settings, by the account. Only the code's
+    // hash is kept, and a row lives ten minutes.
+    id: '0008_two_factor_sign_in',
+    up: async (db) => {
+      for (const column of ['twoFactor', 'twoFactorRequired']) {
+        if (await columnExists(db, 'user', column)) continue
+        await db.execute(`ALTER TABLE \`user\` ADD COLUMN \`${column}\` tinyint(1) NOT NULL DEFAULT 0`)
+      }
+      await db.execute(`CREATE TABLE IF NOT EXISTS \`two_factor_codes\` (
+        \`id\` varchar(64) NOT NULL,
+        \`userId\` varchar(36) NOT NULL,
+        \`purpose\` varchar(16) NOT NULL,
+        \`codeHash\` varchar(64) NOT NULL,
+        \`attempts\` int NOT NULL DEFAULT 0,
+        \`sends\` int NOT NULL DEFAULT 1,
+        \`sentAt\` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        \`expiresAt\` datetime NOT NULL,
+        PRIMARY KEY (\`id\`),
+        KEY \`two_factor_codes_user\` (\`userId\`),
+        KEY \`two_factor_codes_expires\` (\`expiresAt\`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;`)
+    }
+  },
+
+  {
+    // Single sign-on (see server/utils/sso.ts and saml.ts), as in LokalBoards.
+    //
+    // An identity from a provider is an `account` row beside the password, told
+    // apart by `providerId` ('sso' or 'saml') and keyed by the provider's own id
+    // for the person in `accountId` — nothing new for that.
+    //
+    // What SAML needs besides is a memory: every assertion id that has been used,
+    // so none can be posted twice, and every AuthnRequest id this instance sent,
+    // so an answer can be matched to its question once. Both live here until they
+    // could not be valid anyway.
+    id: '0009_single_sign_on',
+    up: async (db) => {
+      await db.execute(`CREATE TABLE IF NOT EXISTS \`saml_assertions_seen\` (
+        \`id\` varchar(255) NOT NULL,
+        \`expiresAt\` datetime NOT NULL,
+        PRIMARY KEY (\`id\`),
+        KEY \`saml_assertions_seen_expires\` (\`expiresAt\`)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;`)
     }
   }

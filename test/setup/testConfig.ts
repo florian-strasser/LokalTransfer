@@ -59,6 +59,13 @@ export const testServerEnv: Record<string, string> = {
   NUXT_SESSION_MAX_AGE_DAYS: '7',
   NUXT_GUEST_SESSION_MAX_AGE_HOURS: '12',
   NUXT_MAGIC_LINK_MAX_AGE_MINUTES: '30',
+  NUXT_REQUIRE_TWO_FACTOR: '',
+  // Single sign-on off, whatever a developer's .env says; the SSO tests switch
+  // it on for their own server.
+  NUXT_SSO_ENABLED: '',
+  NUXT_SSO_PROVIDERS: '',
+  NUXT_SAML_ENABLED: '',
+  NUXT_SAML_PROVIDERS: '',
 
   // Nothing leaves the machine: rendered and handed back, never delivered.
   NUXT_EMAIL_TRANSPORT: 'json',
@@ -96,6 +103,7 @@ export const testRuntimeConfig = {
   sessionMaxAgeDays: '7',
   guestSessionMaxAgeHours: '12',
   magicLinkMaxAgeMinutes: '30',
+  requireTwoFactor: '',
 
   // No admin is seeded during tests; each test creates exactly the accounts it
   // needs, so one test's fixtures can't satisfy another's preconditions.

@@ -1,7 +1,11 @@
 import { createReadStream, promises as fs } from 'node:fs'
+import { setupDatabase } from '../../../../../app/lib/databaseSetup'
 import {
+  claimFileDownload,
   contentDisposition,
+  isOwnDownload,
   isUnlocked,
+  noticeDownload,
   recordDownload,
   resolveDownload
 } from '../../../../utils/download'
@@ -61,6 +65,14 @@ export default defineEventHandler(async (event) => {
       return { error: 'NOT_FOUND' }
     }
 
+    // One download of this file, taken from its allowance before a byte goes
+    // out. The sender's own download takes nothing and counts nothing.
+    const own = await isOwnDownload(event, resolution.transfer)
+    if (!own && !(await claimFileDownload(setupDatabase(), resolution.transfer, file.id))) {
+      setResponseStatus(event, 410)
+      return { error: 'DOWNLOAD_LIMIT_REACHED' }
+    }
+
     // Everything is served as an attachment with a neutral content type. Handing
     // back the uploader's declared type would let someone upload an .html file
     // and have it render in the recipient's browser, on this app's origin —
@@ -72,7 +84,11 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     setResponseHeader(event, 'X-Content-Type-Options', 'nosniff')
 
-    await recordDownload(resolution.transfer.id)
+    if (!own) {
+      await recordDownload(resolution.transfer.id)
+      noticeDownload(event, resolution.transfer, resolution.files, { zip: false, filename: file.filename })
+        .catch(() => {})
+    }
 
     return sendStream(event, createReadStream(path))
   } catch (error) {

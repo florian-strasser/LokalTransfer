@@ -106,9 +106,9 @@
 <script setup lang="ts">
 // Everything the footer's columns link to: the homepage's sections, the rest of
 // the site, and the other apps. A link is either internal (`to`) or external
-// (`href`); nothing here is a route that does not exist. Docker Hub stands where
-// LokalBoards has its changelog, which this site does not have. The legal pages
-// are not a column — they sit in the bar below, where the smallest print goes.
+// (`href`); nothing here is a route that does not exist. The same columns as
+// LokalBoards' footer, changelog included. The legal pages are not a column —
+// they sit in the bar below, where the smallest print goes.
 const columns = [
   {
     title: 'Menu',
@@ -124,8 +124,8 @@ const columns = [
     links: [
       { label: 'Documentation', to: '/docs' },
       { label: 'API reference', to: '/api' },
-      { label: 'Source code', href: 'https://github.com/florian-strasser/LokalTransfer' },
-      { label: 'Docker Hub', href: 'https://hub.docker.com/r/florianstrasser/lokaltransfer' }
+      { label: 'Changelog', to: '/changelog' },
+      { label: 'Source code', href: 'https://github.com/florian-strasser/LokalTransfer' }
     ]
   },
   {

@@ -22,6 +22,10 @@ interface SentTransfer {
   totalSize: number
   recipients: string | null
   hasPassword: boolean
+  /** How often each file may be downloaded, or null for no limit. */
+  maxDownloads: number | null
+  /** Every file downloaded as often as allowed: the link no longer works. */
+  usedUp: boolean
 }
 
 interface ReceivedTransfer {
@@ -148,6 +152,12 @@ function expiryLabel(transfer: SentTransfer | ReceivedTransfer): string {
                       :icon="LockIcon"
                     />
                     <AppBadge
+                      v-if="transfer.maxDownloads"
+                      :label="transfer.usedUp
+                        ? t('dashboard.usedUp')
+                        : t('dashboard.downloadLimit', { count: transfer.maxDownloads }, transfer.maxDownloads)"
+                    />
+                    <AppBadge
                       v-else-if="isExpired(transfer.expiresAt)"
                       :label="t('dashboard.expired')"
                     />
@@ -170,7 +180,7 @@ function expiryLabel(transfer: SentTransfer | ReceivedTransfer): string {
 
                 <div class="flex shrink-0 items-center gap-1">
                   <AppButton
-                    v-if="transfer.status === 'sent' && !isExpired(transfer.expiresAt)"
+                    v-if="transfer.status === 'sent' && !isExpired(transfer.expiresAt) && !transfer.usedUp"
                     :to="downloadUrl(transfer.token)"
                     :icon="ExternalLink"
                     color="neutral"
@@ -179,7 +189,7 @@ function expiryLabel(transfer: SentTransfer | ReceivedTransfer): string {
                     :aria-label="t('download.downloadFile')"
                   />
                   <AppButton
-                    v-if="transfer.status === 'sent' && !isExpired(transfer.expiresAt)"
+                    v-if="transfer.status === 'sent' && !isExpired(transfer.expiresAt) && !transfer.usedUp"
                     :icon="Copy"
                     color="neutral"
                     variant="ghost"

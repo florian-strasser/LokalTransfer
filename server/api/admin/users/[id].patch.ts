@@ -9,6 +9,7 @@ import {
   isValidPassword,
   normalizeEmail
 } from '../../../utils/validation'
+import { twoFactorAvailable } from '../../../utils/twoFactor'
 import { logger } from '../../../utils/logger'
 
 // Update an account. Every field is optional; only what is present is written.
@@ -102,6 +103,24 @@ export default defineEventHandler(async (event) => {
       }
       updates.push('`banned` = ?')
       values.push(body.banned ? 1 : 0)
+    }
+
+    // Requiring a code of one account. Only a member has a password to put a
+    // second step behind — a guest's magic link already goes to their mailbox.
+    // Switching it on needs a mail server, or the account could not sign in at
+    // all; switching it off never does.
+    if (body?.twoFactorRequired !== undefined) {
+      const required = body.twoFactorRequired === true
+      if (required && target.type !== 'member') {
+        setResponseStatus(event, 400)
+        return { error: 'TWO_FACTOR_MEMBERS_ONLY' }
+      }
+      if (required && !twoFactorAvailable()) {
+        setResponseStatus(event, 400)
+        return { error: 'TWO_FACTOR_UNAVAILABLE' }
+      }
+      updates.push('`twoFactorRequired` = ?')
+      values.push(required ? 1 : 0)
     }
 
     if (updates.length > 0) {

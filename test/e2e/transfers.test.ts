@@ -115,7 +115,7 @@ describe('pages', () => {
     // A script the nonce missed is a script the browser refuses to run — on a
     // page that is nothing without its scripts.
     const html = await response.text()
-    const scripts = html.match(/<script\b[^>]*>/g) ?? []
+    const scripts = html.match(/<script\b[^>]*>/gi) ?? []
     expect(scripts.length).toBeGreaterThan(0)
     for (const tag of scripts) expect(tag).toContain(`nonce="${nonce}"`)
 

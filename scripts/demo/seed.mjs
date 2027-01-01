@@ -19,7 +19,9 @@ const cfg = {
   host: process.env.DEMO_DB_HOST ?? '127.0.0.1',
   user: process.env.DEMO_DB_USER ?? 'root',
   password: process.env.DEMO_DB_PASS ?? 'root1234',
-  database: process.env.DEMO_DB_NAME ?? 'lokaltransfer_demo'
+  database: process.env.DEMO_DB_NAME ?? 'lokaltransfer_demo',
+  // Needed to log in to a MySQL that has just started; see databaseSetup.ts.
+  allowPublicKeyRetrieval: true
 }
 
 const STORAGE = process.env.DEMO_STORAGE ?? '.demo-storage'

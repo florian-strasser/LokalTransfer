@@ -192,7 +192,8 @@ const links = [
   { label: 'Pricing', to: '/#pricing' },
   { label: 'FAQ', to: '/#faq' },
   { label: 'Docs', to: '/docs', section: 'Documentation' },
-  { label: 'API', to: '/api', section: 'API reference' }
+  { label: 'API', to: '/api', section: 'API reference' },
+  { label: 'Changelog', to: '/changelog' }
 ]
 
 const repository = 'https://github.com/florian-strasser/LokalTransfer'

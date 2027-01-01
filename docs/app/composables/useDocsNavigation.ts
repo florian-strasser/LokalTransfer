@@ -26,6 +26,13 @@ export const useDocsNavigation = () => {
       title: 'API reference',
       to: '/api',
       items: api.data.value?.[0]?.children ?? []
+    },
+    // A page rather than a menu: it has no children, and the sidebar renders it
+    // as a heading that is its own link.
+    {
+      title: 'Changelog',
+      to: '/changelog',
+      items: []
     }
   ])
 
@@ -34,7 +41,7 @@ export const useDocsNavigation = () => {
   const trim = (path: string) => path.replace(/\/+$/, '') || '/'
   const isCurrent = (path: string) => trim(path) === trim(route.path)
 
-  const inDocs = computed(() => /^\/(docs|api)(\/|$)/.test(route.path))
+  const inDocs = computed(() => /^\/(docs|api|changelog)(\/|$)/.test(route.path))
 
   // Awaited by the caller so the menus are in the server-rendered HTML rather
   // than appearing after hydration.

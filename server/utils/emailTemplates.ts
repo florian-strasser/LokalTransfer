@@ -1,5 +1,6 @@
 import {
   emailButton,
+  emailCode,
   emailDivider,
   emailFallbackLink,
   emailFileList,
@@ -308,6 +309,122 @@ export function renderExpiryWarningEmail(
       preheader: t(language, 'expiryWarningPreheader', { expiry }),
       theme: ctx.theme,
       footerNote: escapeHtml(t(language, 'expiryWarningFooter'))
+    })
+  }
+}
+
+export interface DownloadNoticeEmailInput {
+  subject?: string | null
+  recipients: string[]
+  files: EmailFile[]
+  /** What the first download was: the zip of everything, or one file. */
+  downloaded: { zip: true } | { zip: false, filename: string }
+  downloadUrl: string
+  sentAt: Date
+  downloadedAt: Date
+}
+
+/**
+ * The first download: the files have been picked up.
+ *
+ * Goes to whoever sent them — a member, or a guest whose files a member has now
+ * fetched, which is the receipt a file request is valued for. Sent once; the
+ * dashboard has the count after that. It cannot say *who* downloaded, since every
+ * recipient of a transfer holds the same link, so it says what and when.
+ */
+export function renderDownloadNoticeEmail(
+  ctx: EmailContext,
+  input: DownloadNoticeEmailInput
+): RenderedEmail {
+  const { language } = ctx
+  const date = formatEmailDate(input.downloadedAt, language, ctx.timezone)
+
+  const body = [
+    emailHeading(t(language, 'downloadNoticeHeading')),
+    emailParagraph(
+      t(language, 'downloadNoticeIntro', {
+        count: input.files.length,
+        sent: formatEmailDate(input.sentAt, language, ctx.timezone),
+        date
+      })
+    ),
+    emailParagraph(
+      input.downloaded.zip
+        ? escapeHtml(t(language, 'downloadNoticeZip'))
+        : t(language, 'downloadNoticeFile', { filename: escapeHtml(input.downloaded.filename) })
+    ),
+    emailParagraph(
+      input.recipients.length > 0
+        ? t(language, 'expiryWarningRecipients', { recipients: escapeHtml(input.recipients.join(', ')) })
+        : escapeHtml(t(language, 'expiryWarningLinkOnly'))
+    ),
+    emailParagraph(
+      `<span style="color:#71717a;" class="lt-muted">${escapeHtml(summaryLine(ctx, input.files))}</span>`
+    ),
+    emailFileList(input.files),
+    emailButton(input.downloadUrl, t(language, 'downloadNoticeButton'), ctx.theme),
+    emailFallbackLink(input.downloadUrl)
+  ].join('')
+
+  return {
+    subject: input.subject
+      ? t(language, 'downloadNoticeSubjectNamed', { subject: input.subject })
+      : t(language, 'downloadNoticeSubject'),
+    html: emailLayout(body, {
+      appName: ctx.appName,
+      appUrl: ctx.appUrl,
+      preheader: t(language, 'downloadNoticePreheader', { date }),
+      theme: ctx.theme,
+      footerNote: escapeHtml(t(language, 'downloadNoticeFooter'))
+    })
+  }
+}
+
+export type TwoFactorPurpose = 'sign-in' | 'enable' | 'disable'
+
+/**
+ * The code for two-factor sign-in: to finish signing in, or to switch it on or
+ * off in the account settings. The code is not in the subject or the preheader,
+ * which a locked phone shows to whoever picks it up.
+ */
+export function renderTwoFactorCodeEmail(
+  ctx: EmailContext,
+  input: { name: string, code: string, purpose: TwoFactorPurpose }
+): RenderedEmail {
+  const { language } = ctx
+  const vars = { name: escapeHtml(input.name), appName: escapeHtml(ctx.appName) }
+  const intro = {
+    'sign-in': t(language, 'twoFactorSignInIntro', vars),
+    'enable': t(language, 'twoFactorEnableIntro', vars),
+    'disable': t(language, 'twoFactorDisableIntro', vars)
+  }[input.purpose]
+  const warning = {
+    'sign-in': t(language, 'twoFactorSignInWarning'),
+    'enable': t(language, 'twoFactorEnableWarning'),
+    'disable': t(language, 'twoFactorDisableWarning')
+  }[input.purpose]
+  const heading = input.purpose === 'sign-in'
+    ? t(language, 'twoFactorSignInSubject')
+    : t(language, 'twoFactorChangeSubject')
+
+  const body = [
+    emailHeading(heading),
+    emailParagraph(intro),
+    emailCode(input.code),
+    emailParagraph(escapeHtml(t(language, 'twoFactorValidity'))),
+    emailParagraph(
+      `<span style="font-size:13px;color:#71717a;" class="lt-muted">${escapeHtml(warning)}</span>`
+    )
+  ].join('')
+
+  return {
+    subject: heading,
+    html: emailLayout(body, {
+      appName: ctx.appName,
+      appUrl: ctx.appUrl,
+      preheader: t(language, 'twoFactorPreheader'),
+      theme: ctx.theme,
+      footerNote: escapeHtml(t(language, 'twoFactorFooter', { appName: ctx.appName }))
     })
   }
 }

@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Indirizzo e-mail e password non corrispondono.",
       "ACCOUNT_DISABLED": "Questo account è stato disattivato.",
       "TOO_MANY_REQUESTS": "Troppi tentativi. Attenda qualche minuto e riprovi.",
-      "INVALID_EMAIL": "Inserisca un indirizzo e-mail valido."
+      "INVALID_EMAIL": "Inserisca un indirizzo e-mail valido.",
+      "TWO_FACTOR_WRONG_CODE": "Quel codice non è corretto.",
+      "TWO_FACTOR_EXPIRED": "Il codice è scaduto o è stato provato troppe volte. Ricominci per riceverne uno nuovo.",
+      "TWO_FACTOR_WAIT": "Attenda qualche secondo prima di chiedere un altro codice.",
+      "TWO_FACTOR_SEND_LIMIT": "Non ci sono altri codici per questo accesso. Ricominci.",
+      "TWO_FACTOR_SEND_FAILED": "Non è stato possibile inviare il codice. Riprovi tra un momento o si rivolga al suo amministratore.",
+      "TWO_FACTOR_UNAVAILABLE": "Questa istanza non può inviare e-mail, quindi nemmeno un codice."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Eliminare questo trasferimento? I file verranno rimossi subito dal server e il link di download smetterà di funzionare.",
     "deleted": "Trasferimento eliminato.",
     "linkOnly": "Solo link",
-    "protected": "Password"
+    "protected": "Password",
+    "downloadLimit": "Download unico | Max. {count} download",
+    "usedUp": "Esaurito"
   },
   "compose": {
     "title": "Nuovo trasferimento",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Usi una password di almeno 4 caratteri.",
       "INVALID_LAYOUT": "Scelga una presentazione valida.",
       "NOT_AN_IMAGE": "Quel file non è un'immagine utilizzabile come sfondo.",
-      "BACKGROUND_TOO_LARGE": "L'immagine di sfondo è troppo grande (max 10 MB)."
+      "BACKGROUND_TOO_LARGE": "L'immagine di sfondo è troppo grande (max 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Scelga un limite di download valido."
     },
     "deliveryEmail": "Via e-mail",
     "deliveryLink": "Ottieni un link",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP o AVIF",
     "backgroundChoose": "Scegli immagine",
     "backgroundChange": "Cambia immagine",
-    "backgroundRemove": "Rimuovi sfondo"
+    "backgroundRemove": "Rimuovi sfondo",
+    "downloadLimit": "Limite di download",
+    "downloadLimitHint": "Quante volte ogni file può essere scaricato, da solo o nello ZIP. Quando tutti lo sono stati, il link smette di funzionare e i file vengono eliminati.",
+    "downloadLimitNone": "Nessun limite",
+    "downloadLimitCount": "Una volta | {count} volte",
+    "notifyOnDownload": "Avvisami quando i file vengono scaricati",
+    "notifyOnDownloadHint": "Un'e-mail per lei, al primo download.",
+    "optionNoNotice": "Nessun avviso di download"
   },
   "retention": {
     "days": "{count} giorno | {count} giorni",
@@ -179,6 +195,9 @@
     "password": "Password",
     "unlock": "Sblocca",
     "otherFiles": "Altri file",
+    "limit": "Ogni file può essere scaricato una volta. | Ogni file può essere scaricato {count} volte.",
+    "remaining": "ancora {count} download | ancora {count} download",
+    "usedUp": "nessun download rimasto",
     "errors": {
       "INVALID_PASSWORD": "La password non è corretta.",
       "LOCKED": "Inserisca prima la password.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Usi una password di almeno 8 caratteri.",
       "CANNOT_DEMOTE_SELF": "Non può rimuovere i propri diritti di amministratore.",
       "CANNOT_BAN_SELF": "Non può disattivare il proprio account.",
-      "CANNOT_DELETE_SELF": "Non può eliminare il proprio account."
+      "CANNOT_DELETE_SELF": "Non può eliminare il proprio account.",
+      "TWO_FACTOR_UNAVAILABLE": "L'accesso in due passaggi richiede un server di posta, e questa istanza non ne ha configurato nessuno.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Solo i membri del team accedono con una password; gli ospiti ricevono già il loro link via e-mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Dia un nome alla chiave.",
       "INVALID_EXPIRY": "Scelga una scadenza valida.",
       "TOO_MANY_KEYS": "Ha già il numero massimo di chiavi. Ne revochi una prima."
+    }
+  },
+  "twoFactor": {
+    "title": "Accesso in due passaggi",
+    "intro": "A ogni accesso con la password, a {email} viene inviato un codice da inserire anch'esso. Chi conosce la sua password non può entrare senza la sua casella di posta.",
+    "stateOn": "Attivo: ogni accesso chiede un codice ricevuto via e-mail.",
+    "stateOff": "Disattivo: la password basta per accedere.",
+    "requiredInstance": "Attivo per tutti i membri del team di questa istanza.",
+    "requiredAdmin": "Attivo: un amministratore lo richiede per il suo account.",
+    "switchOn": "Attiva",
+    "switchOff": "Disattiva",
+    "confirmOn": "Un codice è in arrivo a {email}. Lo inserisca per attivare l'accesso in due passaggi.",
+    "confirmOff": "Un codice è in arrivo a {email}. Lo inserisca per disattivare l'accesso in due passaggi.",
+    "confirm": "Conferma",
+    "switchedOn": "L'accesso in due passaggi è attivo",
+    "switchedOff": "L'accesso in due passaggi è disattivato",
+    "unavailable": "Questa istanza non invia e-mail, quindi un codice non ha dove andare. Un amministratore può configurare un server di posta.",
+    "sso": "Lei accede tramite single sign-on: se chiedere un secondo passaggio lo decide il suo provider di identità.",
+    "sent": "Un codice è in arrivo a {email}. Lo inserisca per completare l'accesso.",
+    "code": "Codice",
+    "resend": "Invia un nuovo codice",
+    "resent": "Un nuovo codice è in arrivo",
+    "require": "Richiedi l'accesso in due passaggi",
+    "requireHint": "Dal prossimo accesso, oltre alla password l'account avrà bisogno di un codice inviato al suo indirizzo e-mail.",
+    "requireInstance": "Questa istanza lo richiede a tutti i membri del team.",
+    "requireOwn": "Anche il titolare lo ha attivato.",
+    "requireUnavailable": "Serve un server di posta, e questa istanza non ne ha configurato nessuno."
+  },
+  "sso": {
+    "or": "oppure",
+    "errors": {
+      "provider_unreachable": "Il provider di identità non è raggiungibile. Riprovi o si rivolga al suo amministratore.",
+      "provider_error": "Il suo provider di identità ha rifiutato l'accesso.",
+      "no_code": "L'accesso non è stato completato. Riprovi.",
+      "state_mismatch": "Questo accesso è scaduto. Riprovi.",
+      "no_token": "Il provider di identità non ha restituito alcun token.",
+      "id_token_unreadable": "Non è stato possibile leggere la risposta del provider di identità.",
+      "issuer_mismatch": "La risposta proviene da un provider di identità inatteso.",
+      "audience_mismatch": "La risposta non è stata emessa per questa istanza.",
+      "id_token_expired": "L'accesso ha richiesto troppo tempo. Riprovi.",
+      "nonce_mismatch": "Non è stato possibile verificare questo accesso. Riprovi.",
+      "no_email": "Il suo provider di identità non ha fornito un indirizzo e-mail.",
+      "domain_not_allowed": "Il suo dominio e-mail non è consentito su questa istanza.",
+      "no_account": "Non ha ancora un account qui. Chieda a un amministratore di crearne uno.",
+      "account_disabled": "Questo account è stato disattivato.",
+      "session_failed": "Non è stato possibile creare la sessione. Riprovi.",
+      "exchange_failed": "Non è stato possibile completare l'accesso. Riprovi.",
+      "no_assertion": "Il provider di identità non ha inviato alcuna asserzione. Riprovi.",
+      "assertion_invalid": "Non è stato possibile verificare l'accesso. Riprovi o si rivolga al suo amministratore.",
+      "assertion_replayed": "Questo accesso è già stato utilizzato. Riprovi.",
+      "idp_initiated_disabled": "Questa istanza non accetta accessi avviati dal suo provider di identità. Acceda da qui."
     }
   }
 }

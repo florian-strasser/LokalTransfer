@@ -40,7 +40,7 @@ overrides:
   nanoid@3: ^3.3.18
   svgo@4: ^4.1.0
   # Reached through nuxt, @nuxt/eslint and @nuxtjs/mcp-toolkit.
-  hono@4: ^4.13.16
+  hono@4: ^4.13.26
   # Reached through nuxt, @nuxt/nitro-server and @nuxtjs/i18n, which ask for
   # ^5.8.2 — the range already allows the fix, the lockfile was simply holding
   # older resolutions. Pinned so it cannot slip back to them.
@@ -63,9 +63,14 @@ overrides:
   undici@>=8.0.0 <8.12.2: ^8.12.2
   # Reached through @nuxt/vite-builder (serialising the page payload).
   seroval@<1.6.11: ^1.6.11
-  # The development server's advisories. 8.3 is inside the range both Nuxt
-  # versions in the tree ask for (^8.1.5 and ^8.2.0).
-  vite@>=8.0.0 <8.2.4: ^8.2.4
+  # The development server's advisories, the latest a remote code execution on
+  # a dev server reachable from the network. Held to 8.3, as in LokalBoards:
+  # 8.4 brings a new Rolldown, which is a change of bundler, not a fix.
+  vite@>=8.0.0 <8.3.7: ~8.3.7
+  # A ReDoS in range parsing, in build and development tools only (Babel, the
+  # devtools, i18n's bundler). LokalBoards resolves to the same releases.
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  semver@>=6.0.0 <6.3.2: ^6.3.2
   # Devtools 3.4.3 stopped using simple-git, which carried four advisories (two
   # critical) whose fix only exists in its 4.x line — a version the earlier
   # devtools could not load. Raising devtools takes simple-git out of the tree.
@@ -85,15 +90,15 @@ overrides:
   # Reached through @nuxtjs/i18n, which asks for ^11.4.8. The family pins itself
   # to one exact version, so every member is raised together or the install
   # ends up with two copies of the runtime.
-  vue-i18n@<11.4.14: ^11.4.14
-  '@intlify/core@<11.4.14': ^11.4.14
-  '@intlify/core-base@<11.4.14': ^11.4.14
-  '@intlify/shared@<11.4.14': ^11.4.14
-  '@intlify/message-compiler@<11.4.14': ^11.4.14
+  vue-i18n@<11.4.22: ^11.4.29
+  '@intlify/core@<11.4.22': ^11.4.29
+  '@intlify/core-base@<11.4.22': ^11.4.29
+  '@intlify/shared@<11.4.22': ^11.4.29
+  '@intlify/message-compiler@<11.4.22': ^11.4.29
   # Development server certificates (listhen) — never in the built app.
-  node-forge@<1.4.4: ^1.4.4
+  node-forge@<1.5.0: ^1.5.0
   # The development server's live reload and the devtools.
-  ws@>=8.0.0 <8.23.0: ^8.23.0
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   # Behind the MCP SDK and Nuxt's development server.
   '@hono/node-server@<2.1.3': ^2.1.3
   # Reached through ESLint (development) and the MCP SDK, which only spawns a
@@ -114,13 +119,21 @@ overrides:
   # imported `makeRe`, which minimatch 11 dropped; its 4.18 release, brought by
   # @nuxt/eslint 1.17, accepts 11. minimatch ships, through archiver's
   # readdir-glob; glob does not.
-  minimatch@<11.0.8: ^11.0.8
-  glob@<14.0.6: ^14.0.6
+  minimatch@<11.0.25: ^11.0.25
+  '@isaacs/nonrecursive-glob-match@<1.1.11': ^1.1.11
+  # 15 since 14 has no fix for two of its advisories. Only @vercel/nft uses
+  # it, during the build, and only the `glob()` function, which is unchanged.
+  glob@<15.0.14: ^15.0.14
   # The third, for the same reason. @vercel/nft reaches it through
   # @mapbox/node-pre-gyp, which asks for ^7 and uses only `create` and
   # `extract` — both still in 8, which also keeps its CommonJS build. Only the
   # build runs it, to trace the server bundle; 8 wants Node 22, as this does.
-  tar@<8.0.2: ^8.0.2
+  tar@<8.2.1: ^8.2.1
+  # The documentation site's Markdown. parse5 7 has no fixed release; from 9.2
+  # on, hast-util-raw takes 8, so raising it is what moves both, as in
+  # LokalBoards' documentation.
+  hast-util-raw@<9.2.2: ^9.2.2
+  parse5@>=8.0.0 <8.1.1: ^8.1.1
   # The documentation site's content module still asks for zod 3, which has no
   # fixed release. It already speaks zod 4 (it calls `z.toJSONSchema`), and the
   # site comes out the same either way — compared file by file, and checked in

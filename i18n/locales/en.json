@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "That e-mail address and password don't match.",
       "ACCOUNT_DISABLED": "This account has been deactivated.",
       "TOO_MANY_REQUESTS": "Too many attempts. Please wait a few minutes and try again.",
-      "INVALID_EMAIL": "Please enter a valid e-mail address."
+      "INVALID_EMAIL": "Please enter a valid e-mail address.",
+      "TWO_FACTOR_WRONG_CODE": "That code is not right.",
+      "TWO_FACTOR_EXPIRED": "The code has run out or was tried too often. Start again to get a new one.",
+      "TWO_FACTOR_WAIT": "Please wait a few seconds before asking for another code.",
+      "TWO_FACTOR_SEND_LIMIT": "No more codes for this sign-in. Please start again.",
+      "TWO_FACTOR_SEND_FAILED": "The code could not be sent. Try again in a moment, or ask your administrator.",
+      "TWO_FACTOR_UNAVAILABLE": "This instance cannot send e-mail, so it cannot send a code."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Delete this transfer? The files will be removed from the server immediately and the download link will stop working.",
     "deleted": "Transfer deleted.",
     "linkOnly": "Link only",
-    "protected": "Password"
+    "protected": "Password",
+    "downloadLimit": "One-time download | Max. {count} downloads",
+    "usedUp": "Used up"
   },
   "compose": {
     "title": "New transfer",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Please use a password of at least 4 characters.",
       "INVALID_LAYOUT": "Please choose a valid presentation.",
       "NOT_AN_IMAGE": "That file isn't an image we can use as a background.",
-      "BACKGROUND_TOO_LARGE": "That background image is too large (max 10 MB)."
+      "BACKGROUND_TOO_LARGE": "That background image is too large (max 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Please choose a valid download limit."
     },
     "deliveryEmail": "By e-mail",
     "deliveryLink": "Get a link",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP or AVIF",
     "backgroundChoose": "Choose image",
     "backgroundChange": "Change image",
-    "backgroundRemove": "Remove background"
+    "backgroundRemove": "Remove background",
+    "downloadLimit": "Download limit",
+    "downloadLimitHint": "How often each file can be downloaded, on its own or in the ZIP. Once every file has been, the link stops working and the files are deleted.",
+    "downloadLimitNone": "No limit",
+    "downloadLimitCount": "Once | {count} times",
+    "notifyOnDownload": "Tell me when the files are downloaded",
+    "notifyOnDownloadHint": "One e-mail to you, at the first download.",
+    "optionNoNotice": "No download notice"
   },
   "retention": {
     "days": "{count} day | {count} days",
@@ -179,6 +195,9 @@
     "password": "Password",
     "unlock": "Unlock",
     "otherFiles": "Other files",
+    "limit": "Each file can be downloaded once. | Each file can be downloaded {count} times.",
+    "remaining": "{count} download left | {count} downloads left",
+    "usedUp": "no downloads left",
     "errors": {
       "INVALID_PASSWORD": "That password isn't right.",
       "LOCKED": "Please enter the password first.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Please use a password of at least 8 characters.",
       "CANNOT_DEMOTE_SELF": "You can't remove your own administrator rights.",
       "CANNOT_BAN_SELF": "You can't deactivate your own account.",
-      "CANNOT_DELETE_SELF": "You can't delete your own account."
+      "CANNOT_DELETE_SELF": "You can't delete your own account.",
+      "TWO_FACTOR_UNAVAILABLE": "Two-factor sign-in needs a mail server, and this instance has none set up.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Only team members sign in with a password; guests already get their link by e-mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Please give the key a name.",
       "INVALID_EXPIRY": "Please choose a valid expiry.",
       "TOO_MANY_KEYS": "You already have the maximum number of keys. Revoke one first."
+    }
+  },
+  "twoFactor": {
+    "title": "Two-factor sign-in",
+    "intro": "Each time you sign in with your password, a code is sent to {email} that you type in as well. Somebody who knows your password still cannot get in without your mailbox.",
+    "stateOn": "On: every sign-in asks for a code from your e-mail.",
+    "stateOff": "Off: your password is enough to sign in.",
+    "requiredInstance": "On for every team member of this instance.",
+    "requiredAdmin": "On: an administrator requires it for your account.",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "confirmOn": "A code is on its way to {email}. Enter it to switch two-factor sign-in on.",
+    "confirmOff": "A code is on its way to {email}. Enter it to switch two-factor sign-in off.",
+    "confirm": "Confirm",
+    "switchedOn": "Two-factor sign-in is on",
+    "switchedOff": "Two-factor sign-in is off",
+    "unavailable": "This instance sends no e-mail, so there is nowhere to send a code. An administrator can set up a mail server.",
+    "sso": "You sign in through single sign-on, so whether a second step is asked for is up to your identity provider.",
+    "sent": "A code is on its way to {email}. Enter it to finish signing in.",
+    "code": "Code",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way",
+    "require": "Require two-factor sign-in",
+    "requireHint": "From the next sign-in on, the account needs a code sent to its e-mail address as well as the password.",
+    "requireInstance": "This instance requires it of every team member.",
+    "requireOwn": "Its owner has switched it on as well.",
+    "requireUnavailable": "Needs a mail server, and this instance has none set up."
+  },
+  "sso": {
+    "or": "or",
+    "errors": {
+      "provider_unreachable": "The identity provider could not be reached. Please try again, or contact your administrator.",
+      "provider_error": "Your identity provider refused the sign-in.",
+      "no_code": "The sign-in did not complete. Please try again.",
+      "state_mismatch": "This sign-in has expired. Please try again.",
+      "no_token": "The identity provider returned no token.",
+      "id_token_unreadable": "The identity provider's response could not be read.",
+      "issuer_mismatch": "The response came from an unexpected identity provider.",
+      "audience_mismatch": "The response was not issued for this instance.",
+      "id_token_expired": "The sign-in took too long. Please try again.",
+      "nonce_mismatch": "This sign-in could not be verified. Please try again.",
+      "no_email": "Your identity provider did not supply an e-mail address.",
+      "domain_not_allowed": "Your e-mail domain is not allowed on this instance.",
+      "no_account": "You do not have an account here yet. Ask an administrator to create one.",
+      "account_disabled": "This account has been deactivated.",
+      "session_failed": "The session could not be created. Please try again.",
+      "exchange_failed": "The sign-in could not be completed. Please try again.",
+      "no_assertion": "The identity provider sent no assertion. Please try again.",
+      "assertion_invalid": "The sign-in could not be verified. Please try again, or contact your administrator.",
+      "assertion_replayed": "This sign-in has already been used. Please try again.",
+      "idp_initiated_disabled": "This instance does not accept sign-ins started at your identity provider. Please sign in from here."
     }
   }
 }

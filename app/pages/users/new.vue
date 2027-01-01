@@ -14,6 +14,16 @@ const company = ref('')
 const role = ref<'user' | 'admin'>('user')
 const password = ref('')
 const sendWelcome = ref(true)
+const twoFactorRequired = ref(false)
+
+// Whether the instance requires a code of everyone anyway, and whether one can
+// be sent at all. Carried on the user list, which is already admin-only.
+const { data: twoFactorMeta } = await useFetch<{ twoFactor: { instance: boolean, available: boolean } }>(
+  '/api/admin/users',
+  { pick: ['twoFactor'] }
+)
+const twoFactorInstance = computed(() => !!twoFactorMeta.value?.twoFactor?.instance)
+const twoFactorAvailable = computed(() => !!twoFactorMeta.value?.twoFactor?.available)
 
 const loading = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -47,7 +57,9 @@ async function submit() {
         type: type.value,
         role: role.value,
         // Guests have no password at all — they authenticate by magic link.
-        ...(type.value === 'member' ? { password: password.value } : {}),
+        ...(type.value === 'member'
+          ? { password: password.value, twoFactorRequired: twoFactorRequired.value }
+          : {}),
         sendWelcome: sendWelcome.value
       }
     })
@@ -181,6 +193,16 @@ async function submit() {
               />
             </div>
           </FormField>
+
+          <InputCheckbox
+            :model-value="twoFactorInstance || twoFactorRequired"
+            :label="t('twoFactor.require')"
+            :description="twoFactorInstance
+              ? t('twoFactor.requireInstance')
+              : twoFactorAvailable ? t('twoFactor.requireHint') : t('twoFactor.requireUnavailable')"
+            :disabled="twoFactorInstance || !twoFactorAvailable"
+            @update:model-value="twoFactorRequired = $event"
+          />
         </template>
 
         <InputCheckbox

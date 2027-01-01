@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Ten adres e-mail i hasło nie pasują do siebie.",
       "ACCOUNT_DISABLED": "To konto zostało dezaktywowane.",
       "TOO_MANY_REQUESTS": "Zbyt wiele prób. Odczekaj kilka minut i spróbuj ponownie.",
-      "INVALID_EMAIL": "Wprowadź prawidłowy adres e-mail."
+      "INVALID_EMAIL": "Wprowadź prawidłowy adres e-mail.",
+      "TWO_FACTOR_WRONG_CODE": "Ten kod jest nieprawidłowy.",
+      "TWO_FACTOR_EXPIRED": "Kod wygasł lub był wpisywany zbyt wiele razy. Zacznij od nowa, aby otrzymać nowy.",
+      "TWO_FACTOR_WAIT": "Poczekaj kilka sekund, zanim poprosisz o kolejny kod.",
+      "TWO_FACTOR_SEND_LIMIT": "Brak kolejnych kodów dla tego logowania. Zacznij od nowa.",
+      "TWO_FACTOR_SEND_FAILED": "Nie udało się wysłać kodu. Spróbuj ponownie za chwilę lub zapytaj administratora.",
+      "TWO_FACTOR_UNAVAILABLE": "Ta instancja nie może wysyłać e-maili, więc nie może wysłać kodu."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Usunąć ten transfer? Pliki zostaną natychmiast usunięte z serwera, a link do pobrania przestanie działać.",
     "deleted": "Transfer usunięty.",
     "linkOnly": "Tylko link",
-    "protected": "Hasło"
+    "protected": "Hasło",
+    "downloadLimit": "Jednorazowe pobranie | Maks. {count} pobrania | Maks. {count} pobrań",
+    "usedUp": "Wykorzystany"
   },
   "compose": {
     "title": "Nowy transfer",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Użyj hasła o długości co najmniej 4 znaków.",
       "INVALID_LAYOUT": "Wybierz prawidłowy układ.",
       "NOT_AN_IMAGE": "Ten plik nie jest obrazem, którego można użyć jako tła.",
-      "BACKGROUND_TOO_LARGE": "Ten obraz tła jest za duży (maks. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Ten obraz tła jest za duży (maks. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Wybierz prawidłowy limit pobrań."
     },
     "deliveryEmail": "E-mailem",
     "deliveryLink": "Pobierz link",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP lub AVIF",
     "backgroundChoose": "Wybierz obraz",
     "backgroundChange": "Zmień obraz",
-    "backgroundRemove": "Usuń tło"
+    "backgroundRemove": "Usuń tło",
+    "downloadLimit": "Limit pobrań",
+    "downloadLimitHint": "Ile razy można pobrać każdy plik, osobno lub w archiwum ZIP. Gdy każdy plik zostanie pobrany tyle razy, link przestaje działać, a pliki są usuwane.",
+    "downloadLimitNone": "Bez limitu",
+    "downloadLimitCount": "Jednorazowo | {count} razy | {count} razy",
+    "notifyOnDownload": "Powiadom mnie, gdy pliki zostaną pobrane",
+    "notifyOnDownloadHint": "Jedna wiadomość do Ciebie, przy pierwszym pobraniu.",
+    "optionNoNotice": "Bez powiadomienia o pobraniu"
   },
   "retention": {
     "days": "{count} dzień | {count} dni | {count} dni",
@@ -179,6 +195,9 @@
     "password": "Hasło",
     "unlock": "Odblokuj",
     "otherFiles": "Pozostałe pliki",
+    "limit": "Każdy plik można pobrać jeden raz. | Każdy plik można pobrać {count} razy. | Każdy plik można pobrać {count} razy.",
+    "remaining": "zostało {count} pobranie | zostały {count} pobrania | zostało {count} pobrań",
+    "usedUp": "brak pozostałych pobrań",
     "errors": {
       "INVALID_PASSWORD": "To hasło jest nieprawidłowe.",
       "LOCKED": "Najpierw wpisz hasło.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Użyj hasła o długości co najmniej 8 znaków.",
       "CANNOT_DEMOTE_SELF": "Nie możesz odebrać sobie uprawnień administratora.",
       "CANNOT_BAN_SELF": "Nie możesz dezaktywować własnego konta.",
-      "CANNOT_DELETE_SELF": "Nie możesz usunąć własnego konta."
+      "CANNOT_DELETE_SELF": "Nie możesz usunąć własnego konta.",
+      "TWO_FACTOR_UNAVAILABLE": "Logowanie dwuetapowe wymaga serwera poczty, a ta instancja go nie ma.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Hasłem logują się tylko członkowie zespołu; goście i tak dostają link e-mailem."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Nadaj kluczowi nazwę.",
       "INVALID_EXPIRY": "Wybierz prawidłowy termin wygaśnięcia.",
       "TOO_MANY_KEYS": "Masz już maksymalną liczbę kluczy. Najpierw unieważnij jeden z nich."
+    }
+  },
+  "twoFactor": {
+    "title": "Logowanie dwuetapowe",
+    "intro": "Za każdym razem, gdy logujesz się hasłem, na adres {email} wysyłany jest kod, który również wpisujesz. Ktoś, kto zna Twoje hasło, i tak nie wejdzie bez dostępu do Twojej skrzynki.",
+    "stateOn": "Włączone: każde logowanie wymaga kodu z e-maila.",
+    "stateOff": "Wyłączone: do logowania wystarczy hasło.",
+    "requiredInstance": "Włączone dla wszystkich członków zespołu tej instancji.",
+    "requiredAdmin": "Włączone: administrator wymaga go dla Twojego konta.",
+    "switchOn": "Włącz",
+    "switchOff": "Wyłącz",
+    "confirmOn": "Kod jest w drodze na adres {email}. Wpisz go, aby włączyć logowanie dwuetapowe.",
+    "confirmOff": "Kod jest w drodze na adres {email}. Wpisz go, aby wyłączyć logowanie dwuetapowe.",
+    "confirm": "Potwierdź",
+    "switchedOn": "Logowanie dwuetapowe jest włączone",
+    "switchedOff": "Logowanie dwuetapowe jest wyłączone",
+    "unavailable": "Ta instancja nie wysyła e-maili, więc kod nie ma dokąd trafić. Administrator może skonfigurować serwer poczty.",
+    "sso": "Logujesz się przez single sign-on, więc o drugim etapie decyduje Twój dostawca tożsamości.",
+    "sent": "Kod jest w drodze na adres {email}. Wpisz go, aby dokończyć logowanie.",
+    "code": "Kod",
+    "resend": "Wyślij nowy kod",
+    "resent": "Nowy kod jest w drodze",
+    "require": "Wymagaj logowania dwuetapowego",
+    "requireHint": "Od następnego logowania konto potrzebuje oprócz hasła kodu wysłanego na jego adres e-mail.",
+    "requireInstance": "Ta instancja wymaga go od wszystkich członków zespołu.",
+    "requireOwn": "Właściciel konta również je włączył.",
+    "requireUnavailable": "Wymaga serwera poczty, a ta instancja go nie ma."
+  },
+  "sso": {
+    "or": "lub",
+    "errors": {
+      "provider_unreachable": "Nie można połączyć się z dostawcą tożsamości. Spróbuj ponownie lub skontaktuj się z administratorem.",
+      "provider_error": "Twój dostawca tożsamości odrzucił logowanie.",
+      "no_code": "Logowanie nie zostało ukończone. Spróbuj ponownie.",
+      "state_mismatch": "To logowanie wygasło. Spróbuj ponownie.",
+      "no_token": "Dostawca tożsamości nie zwrócił tokenu.",
+      "id_token_unreadable": "Nie udało się odczytać odpowiedzi dostawcy tożsamości.",
+      "issuer_mismatch": "Odpowiedź pochodzi od nieoczekiwanego dostawcy tożsamości.",
+      "audience_mismatch": "Odpowiedź nie została wystawiona dla tej instancji.",
+      "id_token_expired": "Logowanie trwało zbyt długo. Spróbuj ponownie.",
+      "nonce_mismatch": "Nie udało się zweryfikować tego logowania. Spróbuj ponownie.",
+      "no_email": "Twój dostawca tożsamości nie przekazał adresu e-mail.",
+      "domain_not_allowed": "Twoja domena e-mail nie jest dozwolona w tej instancji.",
+      "no_account": "Nie masz tu jeszcze konta. Poproś administratora o jego utworzenie.",
+      "account_disabled": "To konto zostało dezaktywowane.",
+      "session_failed": "Nie udało się utworzyć sesji. Spróbuj ponownie.",
+      "exchange_failed": "Nie udało się dokończyć logowania. Spróbuj ponownie.",
+      "no_assertion": "Dostawca tożsamości nie wysłał asercji. Spróbuj ponownie.",
+      "assertion_invalid": "Nie udało się zweryfikować logowania. Spróbuj ponownie lub skontaktuj się z administratorem.",
+      "assertion_replayed": "To logowanie zostało już użyte. Spróbuj ponownie.",
+      "idp_initiated_disabled": "Ta instancja nie przyjmuje logowań rozpoczętych u Twojego dostawcy tożsamości. Zaloguj się tutaj."
     }
   }
 }

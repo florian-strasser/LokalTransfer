@@ -31,6 +31,8 @@ export async function resetState() {
     'apikey',
     'session',
     'verification',
+    'two_factor_codes',
+    'saml_assertions_seen',
     'account',
     'user'
   ]) {

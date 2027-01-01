@@ -15,11 +15,16 @@ interface ManagedUser {
   type: 'member' | 'guest'
   company: string | null
   banned: boolean
+  twoFactor: boolean
+  twoFactorRequired: boolean
 }
 
 // There is no single-user endpoint: the list is small, already authorised, and
 // this avoids a second route that would need the same access checks.
-const { data } = await useFetch<{ data: ManagedUser[] }>('/api/admin/users')
+const { data } = await useFetch<{
+  data: ManagedUser[]
+  twoFactor: { instance: boolean, available: boolean }
+}>('/api/admin/users')
 const target = computed(() => data.value?.data.find(item => item.id === route.params.id))
 
 if (!target.value) {
@@ -33,6 +38,18 @@ const email = ref(target.value.email)
 const company = ref(target.value.company || '')
 const role = ref<'user' | 'admin'>(target.value.role === 'admin' ? 'admin' : 'user')
 const password = ref('')
+const twoFactorRequired = ref(target.value.twoFactorRequired)
+const twoFactorInstance = computed(() => !!data.value?.twoFactor?.instance)
+// Switching it off is always possible; switching it on needs a mail server.
+const twoFactorLocked = computed(() =>
+  twoFactorInstance.value || (!data.value?.twoFactor?.available && !twoFactorRequired.value))
+const twoFactorHint = computed(() => {
+  if (twoFactorInstance.value) return t('twoFactor.requireInstance')
+  if (!data.value?.twoFactor?.available && !twoFactorRequired.value) return t('twoFactor.requireUnavailable')
+  return target.value?.twoFactor
+    ? `${t('twoFactor.requireHint')} ${t('twoFactor.requireOwn')}`
+    : t('twoFactor.requireHint')
+})
 
 const loading = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -51,7 +68,12 @@ async function submit() {
         email: email.value,
         company: company.value || null,
         // Guests have no role to change and no password to set.
-        ...(target.value?.type === 'member' ? { role: role.value } : {}),
+        ...(target.value?.type === 'member'
+          ? {
+              role: role.value,
+              ...(twoFactorInstance.value ? {} : { twoFactorRequired: twoFactorRequired.value })
+            }
+          : {}),
         // Only sent when actually filled in, so saving other fields doesn't
         // reset the password and sign the person out.
         ...(password.value ? { password: password.value } : {})
@@ -162,6 +184,14 @@ async function submit() {
               class="form-control"
             >
           </FormField>
+
+          <InputCheckbox
+            :model-value="twoFactorInstance || twoFactorRequired"
+            :label="t('twoFactor.require')"
+            :description="twoFactorHint"
+            :disabled="twoFactorLocked"
+            @update:model-value="twoFactorRequired = $event"
+          />
         </template>
 
         <AppAlert

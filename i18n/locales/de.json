@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "E-Mail-Adresse und Passwort passen nicht zusammen.",
       "ACCOUNT_DISABLED": "Dieses Konto wurde deaktiviert.",
       "TOO_MANY_REQUESTS": "Zu viele Versuche. Bitte warten Sie einige Minuten.",
-      "INVALID_EMAIL": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+      "INVALID_EMAIL": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "TWO_FACTOR_WRONG_CODE": "Dieser Code stimmt nicht.",
+      "TWO_FACTOR_EXPIRED": "Der Code ist abgelaufen oder wurde zu oft versucht. Beginnen Sie neu, um einen neuen zu erhalten.",
+      "TWO_FACTOR_WAIT": "Bitte warten Sie ein paar Sekunden, bevor Sie einen neuen Code anfordern.",
+      "TWO_FACTOR_SEND_LIMIT": "Für diese Anmeldung gibt es keine weiteren Codes. Bitte beginnen Sie neu.",
+      "TWO_FACTOR_SEND_FAILED": "Der Code konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal oder wenden Sie sich an Ihren Administrator.",
+      "TWO_FACTOR_UNAVAILABLE": "Diese Instanz kann keine E-Mails versenden und daher keinen Code schicken."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Diese Übertragung löschen? Die Dateien werden sofort vom Server entfernt und der Download-Link funktioniert nicht mehr.",
     "deleted": "Übertragung gelöscht.",
     "linkOnly": "Nur Link",
-    "protected": "Passwort"
+    "protected": "Passwort",
+    "downloadLimit": "Einmal-Download | Max. {count} Downloads",
+    "usedUp": "Aufgebraucht"
   },
   "compose": {
     "title": "Neue Übertragung",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Bitte verwenden Sie ein Passwort mit mindestens 4 Zeichen.",
       "INVALID_LAYOUT": "Bitte wählen Sie eine gültige Darstellung.",
       "NOT_AN_IMAGE": "Diese Datei ist kein Bild, das als Hintergrund verwendet werden kann.",
-      "BACKGROUND_TOO_LARGE": "Dieses Hintergrundbild ist zu groß (max. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Dieses Hintergrundbild ist zu groß (max. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Bitte wählen Sie ein gültiges Download-Limit."
     },
     "deliveryEmail": "Per E-Mail",
     "deliveryLink": "Link erhalten",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP oder AVIF",
     "backgroundChoose": "Bild wählen",
     "backgroundChange": "Bild ändern",
-    "backgroundRemove": "Hintergrund entfernen"
+    "backgroundRemove": "Hintergrund entfernen",
+    "downloadLimit": "Download-Limit",
+    "downloadLimitHint": "Wie oft jede Datei heruntergeladen werden kann, einzeln oder im ZIP. Ist jede Datei so oft geladen, funktioniert der Link nicht mehr und die Dateien werden gelöscht.",
+    "downloadLimitNone": "Kein Limit",
+    "downloadLimitCount": "Einmal | {count}-mal",
+    "notifyOnDownload": "Benachrichtigen, wenn die Dateien heruntergeladen werden",
+    "notifyOnDownloadHint": "Eine E-Mail an Sie, beim ersten Download.",
+    "optionNoNotice": "Keine Download-Benachrichtigung"
   },
   "retention": {
     "days": "{count} Tag | {count} Tage",
@@ -179,6 +195,9 @@
     "password": "Passwort",
     "unlock": "Entsperren",
     "otherFiles": "Weitere Dateien",
+    "limit": "Jede Datei kann einmal heruntergeladen werden. | Jede Datei kann {count}-mal heruntergeladen werden.",
+    "remaining": "noch {count} Download | noch {count} Downloads",
+    "usedUp": "keine Downloads mehr übrig",
     "errors": {
       "INVALID_PASSWORD": "Dieses Passwort ist nicht korrekt.",
       "LOCKED": "Bitte geben Sie zuerst das Passwort ein.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Bitte verwenden Sie ein Passwort mit mindestens 8 Zeichen.",
       "CANNOT_DEMOTE_SELF": "Sie können sich nicht selbst die Administratorrechte entziehen.",
       "CANNOT_BAN_SELF": "Sie können Ihr eigenes Konto nicht deaktivieren.",
-      "CANNOT_DELETE_SELF": "Sie können Ihr eigenes Konto nicht löschen."
+      "CANNOT_DELETE_SELF": "Sie können Ihr eigenes Konto nicht löschen.",
+      "TWO_FACTOR_UNAVAILABLE": "Die Zwei-Faktor-Anmeldung braucht einen Mailserver, und auf dieser Instanz ist keiner eingerichtet.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Nur Teammitglieder melden sich mit Passwort an; Gäste erhalten ihren Link ohnehin per E-Mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Bitte geben Sie dem Schlüssel einen Namen.",
       "INVALID_EXPIRY": "Bitte wählen Sie eine gültige Gültigkeitsdauer.",
       "TOO_MANY_KEYS": "Sie haben bereits die maximale Anzahl an Schlüsseln. Widerrufen Sie zuerst einen."
+    }
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Anmeldung",
+    "intro": "Bei jeder Anmeldung mit Ihrem Passwort geht ein Code an {email}, den Sie zusätzlich eingeben. Wer Ihr Passwort kennt, kommt ohne Ihr Postfach trotzdem nicht hinein.",
+    "stateOn": "Ein: Jede Anmeldung verlangt einen Code aus Ihrer E-Mail.",
+    "stateOff": "Aus: Ihr Passwort genügt für die Anmeldung.",
+    "requiredInstance": "Für alle Teammitglieder dieser Instanz eingeschaltet.",
+    "requiredAdmin": "Ein: Ein Administrator verlangt sie für Ihr Konto.",
+    "switchOn": "Einschalten",
+    "switchOff": "Ausschalten",
+    "confirmOn": "Ein Code ist unterwegs an {email}. Geben Sie ihn ein, um die Zwei-Faktor-Anmeldung einzuschalten.",
+    "confirmOff": "Ein Code ist unterwegs an {email}. Geben Sie ihn ein, um die Zwei-Faktor-Anmeldung auszuschalten.",
+    "confirm": "Bestätigen",
+    "switchedOn": "Zwei-Faktor-Anmeldung ist eingeschaltet",
+    "switchedOff": "Zwei-Faktor-Anmeldung ist ausgeschaltet",
+    "unavailable": "Diese Instanz versendet keine E-Mails, ein Code kann also nirgendwohin gehen. Ein Administrator kann einen Mailserver einrichten.",
+    "sso": "Sie melden sich per Single Sign-on an. Ob ein zweiter Schritt verlangt wird, entscheidet Ihr Identitätsanbieter.",
+    "sent": "Ein Code ist unterwegs an {email}. Geben Sie ihn ein, um die Anmeldung abzuschließen.",
+    "code": "Code",
+    "resend": "Neuen Code senden",
+    "resent": "Ein neuer Code ist unterwegs",
+    "require": "Zwei-Faktor-Anmeldung verlangen",
+    "requireHint": "Ab der nächsten Anmeldung braucht das Konto außer dem Passwort einen Code, der an seine E-Mail-Adresse geht.",
+    "requireInstance": "Diese Instanz verlangt sie von allen Teammitgliedern.",
+    "requireOwn": "Die Inhaberin oder der Inhaber hat sie außerdem selbst eingeschaltet.",
+    "requireUnavailable": "Dafür braucht es einen Mailserver, und auf dieser Instanz ist keiner eingerichtet."
+  },
+  "sso": {
+    "or": "oder",
+    "errors": {
+      "provider_unreachable": "Der Identitätsanbieter ist nicht erreichbar. Bitte versuchen Sie es erneut oder wenden Sie sich an Ihren Administrator.",
+      "provider_error": "Ihr Identitätsanbieter hat die Anmeldung abgelehnt.",
+      "no_code": "Die Anmeldung wurde nicht abgeschlossen. Bitte versuchen Sie es erneut.",
+      "state_mismatch": "Diese Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut.",
+      "no_token": "Der Identitätsanbieter hat kein Token geliefert.",
+      "id_token_unreadable": "Die Antwort des Identitätsanbieters konnte nicht gelesen werden.",
+      "issuer_mismatch": "Die Antwort kam von einem unerwarteten Identitätsanbieter.",
+      "audience_mismatch": "Die Antwort wurde nicht für diese Instanz ausgestellt.",
+      "id_token_expired": "Die Anmeldung hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+      "nonce_mismatch": "Diese Anmeldung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+      "no_email": "Ihr Identitätsanbieter hat keine E-Mail-Adresse übermittelt.",
+      "domain_not_allowed": "Ihre E-Mail-Domain ist auf dieser Instanz nicht zugelassen.",
+      "no_account": "Sie haben hier noch kein Konto. Bitten Sie einen Administrator, eines anzulegen.",
+      "account_disabled": "Dieses Konto wurde deaktiviert.",
+      "session_failed": "Die Sitzung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+      "exchange_failed": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+      "no_assertion": "Der Identitätsanbieter hat keine Assertion gesendet. Bitte versuchen Sie es erneut.",
+      "assertion_invalid": "Die Anmeldung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut oder wenden Sie sich an Ihren Administrator.",
+      "assertion_replayed": "Diese Anmeldung wurde bereits verwendet. Bitte versuchen Sie es erneut.",
+      "idp_initiated_disabled": "Diese Instanz nimmt keine Anmeldungen an, die bei Ihrem Identitätsanbieter begonnen wurden. Bitte melden Sie sich hier an."
     }
   }
 }

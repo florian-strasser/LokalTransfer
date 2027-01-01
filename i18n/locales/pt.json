@@ -40,7 +40,13 @@
       "INVALID_EMAIL_OR_PASSWORD": "Esse endereço de e-mail e essa palavra-passe não correspondem.",
       "ACCOUNT_DISABLED": "Esta conta foi desativada.",
       "TOO_MANY_REQUESTS": "Demasiadas tentativas. Aguarde alguns minutos e tente novamente.",
-      "INVALID_EMAIL": "Introduza um endereço de e-mail válido."
+      "INVALID_EMAIL": "Introduza um endereço de e-mail válido.",
+      "TWO_FACTOR_WRONG_CODE": "Esse código não está correto.",
+      "TWO_FACTOR_EXPIRED": "O código expirou ou foi tentado demasiadas vezes. Comece de novo para receber outro.",
+      "TWO_FACTOR_WAIT": "Aguarde alguns segundos antes de pedir outro código.",
+      "TWO_FACTOR_SEND_LIMIT": "Não há mais códigos para este início de sessão. Comece de novo.",
+      "TWO_FACTOR_SEND_FAILED": "Não foi possível enviar o código. Tente novamente daqui a pouco ou fale com o seu administrador.",
+      "TWO_FACTOR_UNAVAILABLE": "Esta instância não pode enviar e-mails, por isso não pode enviar um código."
     }
   },
   "lostPassword": {
@@ -90,7 +96,9 @@
     "deleteConfirm": "Eliminar esta transferência? Os ficheiros serão removidos do servidor de imediato e a ligação de descarga deixará de funcionar.",
     "deleted": "Transferência eliminada.",
     "linkOnly": "Apenas ligação",
-    "protected": "Palavra-passe"
+    "protected": "Palavra-passe",
+    "downloadLimit": "Transferência única | Máx. {count} transferências",
+    "usedUp": "Esgotada"
   },
   "compose": {
     "title": "Nova transferência",
@@ -135,7 +143,8 @@
       "INVALID_TRANSFER_PASSWORD": "Utilize uma palavra-passe com pelo menos 4 caracteres.",
       "INVALID_LAYOUT": "Escolha uma apresentação válida.",
       "NOT_AN_IMAGE": "Esse ficheiro não é uma imagem que possamos usar como fundo.",
-      "BACKGROUND_TOO_LARGE": "Essa imagem de fundo é demasiado grande (máx. 10 MB)."
+      "BACKGROUND_TOO_LARGE": "Essa imagem de fundo é demasiado grande (máx. 10 MB).",
+      "INVALID_DOWNLOAD_LIMIT": "Escolha um limite de transferências válido."
     },
     "deliveryEmail": "Por e-mail",
     "deliveryLink": "Obter uma ligação",
@@ -157,7 +166,14 @@
     "backgroundDropHint": "PNG, JPEG, GIF, WebP ou AVIF",
     "backgroundChoose": "Escolher imagem",
     "backgroundChange": "Mudar imagem",
-    "backgroundRemove": "Remover fundo"
+    "backgroundRemove": "Remover fundo",
+    "downloadLimit": "Limite de transferências",
+    "downloadLimitHint": "Quantas vezes cada ficheiro pode ser transferido, sozinho ou no ZIP. Quando todos o forem, a ligação deixa de funcionar e os ficheiros são eliminados.",
+    "downloadLimitNone": "Sem limite",
+    "downloadLimitCount": "Uma vez | {count} vezes",
+    "notifyOnDownload": "Avisar-me quando os ficheiros forem transferidos",
+    "notifyOnDownloadHint": "Um e-mail para si, na primeira transferência.",
+    "optionNoNotice": "Sem aviso de transferência"
   },
   "retention": {
     "days": "{count} dia | {count} dias",
@@ -179,6 +195,9 @@
     "password": "Palavra-passe",
     "unlock": "Desbloquear",
     "otherFiles": "Outros ficheiros",
+    "limit": "Cada ficheiro pode ser transferido uma vez. | Cada ficheiro pode ser transferido {count} vezes.",
+    "remaining": "resta {count} transferência | restam {count} transferências",
+    "usedUp": "sem transferências restantes",
     "errors": {
       "INVALID_PASSWORD": "Essa palavra-passe não está correta.",
       "LOCKED": "Introduza primeiro a palavra-passe.",
@@ -229,7 +248,9 @@
       "INVALID_PASSWORD": "Utilize uma palavra-passe com pelo menos 8 caracteres.",
       "CANNOT_DEMOTE_SELF": "Não pode retirar os seus próprios direitos de administrador.",
       "CANNOT_BAN_SELF": "Não pode desativar a sua própria conta.",
-      "CANNOT_DELETE_SELF": "Não pode eliminar a sua própria conta."
+      "CANNOT_DELETE_SELF": "Não pode eliminar a sua própria conta.",
+      "TWO_FACTOR_UNAVAILABLE": "O início de sessão em dois passos precisa de um servidor de correio, e esta instância não tem nenhum configurado.",
+      "TWO_FACTOR_MEMBERS_ONLY": "Só os membros da equipa iniciam sessão com palavra-passe; os convidados já recebem a ligação por e-mail."
     }
   },
   "account": {
@@ -286,6 +307,57 @@
       "INVALID_NAME": "Dê um nome à chave.",
       "INVALID_EXPIRY": "Escolha uma expiração válida.",
       "TOO_MANY_KEYS": "Já tem o número máximo de chaves. Revogue uma primeiro."
+    }
+  },
+  "twoFactor": {
+    "title": "Início de sessão em dois passos",
+    "intro": "Sempre que iniciar sessão com a sua palavra-passe, é enviado para {email} um código que também introduz. Quem souber a sua palavra-passe não consegue entrar sem a sua caixa de correio.",
+    "stateOn": "Ativado: cada início de sessão pede um código do seu e-mail.",
+    "stateOff": "Desativado: a palavra-passe basta para iniciar sessão.",
+    "requiredInstance": "Ativado para todos os membros da equipa desta instância.",
+    "requiredAdmin": "Ativado: um administrador exige-o para a sua conta.",
+    "switchOn": "Ativar",
+    "switchOff": "Desativar",
+    "confirmOn": "Há um código a caminho de {email}. Introduza-o para ativar o início de sessão em dois passos.",
+    "confirmOff": "Há um código a caminho de {email}. Introduza-o para desativar o início de sessão em dois passos.",
+    "confirm": "Confirmar",
+    "switchedOn": "O início de sessão em dois passos está ativado",
+    "switchedOff": "O início de sessão em dois passos está desativado",
+    "unavailable": "Esta instância não envia e-mails, por isso um código não tem para onde ir. Um administrador pode configurar um servidor de correio.",
+    "sso": "Inicia sessão através de início de sessão único; se é pedido um segundo passo, decide o seu fornecedor de identidade.",
+    "sent": "Há um código a caminho de {email}. Introduza-o para concluir o início de sessão.",
+    "code": "Código",
+    "resend": "Enviar um novo código",
+    "resent": "Há um novo código a caminho",
+    "require": "Exigir início de sessão em dois passos",
+    "requireHint": "A partir do próximo início de sessão, a conta precisa, além da palavra-passe, de um código enviado para o seu endereço de e-mail.",
+    "requireInstance": "Esta instância exige-o a todos os membros da equipa.",
+    "requireOwn": "O titular também o ativou.",
+    "requireUnavailable": "É preciso um servidor de correio, e esta instância não tem nenhum configurado."
+  },
+  "sso": {
+    "or": "ou",
+    "errors": {
+      "provider_unreachable": "Não foi possível contactar o fornecedor de identidade. Tente novamente ou fale com o seu administrador.",
+      "provider_error": "O seu fornecedor de identidade recusou o início de sessão.",
+      "no_code": "O início de sessão não foi concluído. Tente novamente.",
+      "state_mismatch": "Este início de sessão expirou. Tente novamente.",
+      "no_token": "O fornecedor de identidade não devolveu nenhum token.",
+      "id_token_unreadable": "Não foi possível ler a resposta do fornecedor de identidade.",
+      "issuer_mismatch": "A resposta veio de um fornecedor de identidade inesperado.",
+      "audience_mismatch": "A resposta não foi emitida para esta instância.",
+      "id_token_expired": "O início de sessão demorou demasiado. Tente novamente.",
+      "nonce_mismatch": "Não foi possível verificar este início de sessão. Tente novamente.",
+      "no_email": "O seu fornecedor de identidade não indicou um endereço de e-mail.",
+      "domain_not_allowed": "O seu domínio de e-mail não é permitido nesta instância.",
+      "no_account": "Ainda não tem conta aqui. Peça a um administrador que a crie.",
+      "account_disabled": "Esta conta foi desativada.",
+      "session_failed": "Não foi possível criar a sessão. Tente novamente.",
+      "exchange_failed": "Não foi possível concluir o início de sessão. Tente novamente.",
+      "no_assertion": "O fornecedor de identidade não enviou nenhuma asserção. Tente novamente.",
+      "assertion_invalid": "Não foi possível verificar o início de sessão. Tente novamente ou fale com o seu administrador.",
+      "assertion_replayed": "Este início de sessão já foi utilizado. Tente novamente.",
+      "idp_initiated_disabled": "Esta instância não aceita inícios de sessão começados no seu fornecedor de identidade. Inicie sessão aqui."
     }
   }
 }

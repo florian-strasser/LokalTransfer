@@ -46,6 +46,10 @@ export interface SubmitPayload {
    * the default rather than nothing.
    */
   useDefaultBackground?: boolean
+  /** How often each file may be downloaded; 0 or omitted for no limit. */
+  maxDownloads?: number
+  /** Mail the sender at the first download. On unless set to false. */
+  notifyOnDownload?: boolean
 }
 
 export interface TransferResult {

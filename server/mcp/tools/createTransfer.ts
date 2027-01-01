@@ -4,6 +4,7 @@ import { setupDatabase } from '../../../app/lib/databaseSetup'
 import { createTransferDraft } from '../../utils/transferActions'
 import {
   LAYOUT_OPTIONS,
+  MAX_DOWNLOAD_LIMIT,
   RETENTION_OPTIONS,
   isValidEmail,
   isValidTransferPassword,
@@ -56,7 +57,22 @@ export default defineMcpTool({
       .describe(
         'How the download page presents the files. "gallery" shows image thumbnails and '
         + 'suits photo sets; "list" (the default) suits documents.'
-      )
+      ),
+    maxDownloads: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_DOWNLOAD_LIMIT)
+      .optional()
+      .describe(
+        'How often each file may be downloaded, alone or inside the zip. 1 makes it a '
+        + 'one-time download. Once every file has been downloaded that often, the link stops '
+        + 'working and the transfer is deleted. Omit, or pass 0, for no limit.'
+      ),
+    notifyOnDownload: z
+      .boolean()
+      .optional()
+      .describe('E-mail the user when the files are first downloaded. Defaults to true.')
   },
   inputExamples: [
     { recipients: ['client@example.com'], subject: 'Logo files', retentionDays: 7 },
@@ -114,7 +130,9 @@ export default defineMcpTool({
       retentionDays,
       layout: input.layout ?? 'list',
       passwordHash,
-      recipients
+      recipients,
+      notifyOnDownload: input.notifyOnDownload !== false,
+      maxDownloads: input.maxDownloads || null
     })
 
     return jsonResult({
@@ -124,6 +142,8 @@ export default defineMcpTool({
       linkOnly: recipients.length === 0,
       passwordProtected: passwordHash !== null,
       retentionDays,
+      maxDownloads: input.maxDownloads || null,
+      notifyOnDownload: input.notifyOnDownload !== false,
       // Spelled out, because file bytes cannot travel through a tool call and an
       // agent otherwise has no way to know where they go.
       uploadUrl: `${appUrl()}/api/transfers/${transferId}/files`,

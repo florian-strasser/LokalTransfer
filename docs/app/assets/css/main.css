@@ -573,3 +573,18 @@ html.menu-open {
     animation: none;
   }
 }
+
+/* --- Changelog --------------------------------------------------------------
+   The repository's CHANGELOG.md, rendered (see pages/changelog.vue). Its entries
+   are long, so each gets air of its own, and an entry of several paragraphs
+   keeps them apart. As in LokalBoards. */
+
+.changelog-copy li {
+  margin-bottom: 1.25rem;
+}
+.changelog-copy li p + p {
+  margin-top: 0.75rem;
+}
+.changelog-copy > ul + h3 {
+  margin-top: 2rem;
+}
